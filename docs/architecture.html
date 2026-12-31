@@ -10,40 +10,87 @@ html{scroll-padding-top:20px}nav{max-height:92vh;overflow:auto;font-size:14px}na
 @media print{.intro,.intro h1,.intro b,pre code{background:white;color:black}.scroll{overflow:visible}table{font-size:11px;min-width:0}td,th{min-width:0;padding:4px}}
 </style></head>
 <body id="top"><header><div><a href="#top">GoStrix</a><a href="#release">انتشار و سازگاری</a></div></header>
-<main><nav aria-label="فهرست فریم‌ورک"><a href="#scope">۱. دامنه و مرز مسئولیت‌ها</a><a href="#layout">۲. ساختار پروژه</a><a href="#module">۳. قرارداد هر ماژول</a><a href="#fx">۴. تزریق وابستگی با Uber Fx</a><a href="#pipeline">۵. مسیر اجرای درخواست</a><a href="#policies">۶. سیاست‌های اجرا و اعتبارسنجی</a><a href="#errors">۷. Exception Filter و خطاهای عمومی</a><a href="#data">۸. تراکنش، هویت و تکرار درخواست</a><a href="#transport">۹. انتقال و جریان زنده</a><a href="#lifecycle">۱۰. راه‌اندازی و توقف کنترل‌شده</a><a href="#jobs">۱۱. زمان‌بند، پردازشگر و پیام‌های ماندگار</a><a href="#ops">۱۲. پیکربندی، پایش و تغییر وابستگی</a><a href="#verification">۱۳. معیارهای پذیرش و آزمون</a><a href="#release">۱۴. انتشار و سازگاری</a></nav><article>
-<div class="intro"><b>طرح معماری · پیش از اولین انتشار</b><h1>GoStrix · فریم‌ورک ماژولار Go</h1><p>هر برنامه ریشهٔ مستقل دارد. ماژول‌ها با Uber Fx به هم متصل می‌شوند و درخواست‌ها از زنجیرهٔ صریح سیاست‌ها عبور می‌کنند. سرویس‌های کاربردی از جزئیات انتقال و تزریق وابستگی مستقل می‌مانند.</p></div>
+<main><nav aria-label="فهرست فریم‌ورک"><a href="getting-started.html">شروع و تحویل</a><a href="modules.html">ساختار ماژول‌ها</a><a href="cli.html">قرارداد CLI</a><a href="#usage">مبنای تحویل</a><a href="#scope">۱. دامنه و مرز مسئولیت‌ها</a><a href="#layout">۲. ساختار پروژه</a><a href="#module">۳. قرارداد هر ماژول</a><a href="#fx">۴. تزریق وابستگی با Uber Fx</a><a href="#pipeline">۵. مسیر اجرای درخواست</a><a href="#policies">۶. سیاست‌های اجرا و اعتبارسنجی</a><a href="#errors">۷. Exception Filter و خطاهای عمومی</a><a href="#data">۸. تراکنش، هویت و تکرار درخواست</a><a href="#transport">۹. انتقال و جریان زنده</a><a href="#lifecycle">۱۰. راه‌اندازی و توقف کنترل‌شده</a><a href="#jobs">۱۱. زمان‌بند، پردازشگر و پیام‌های ماندگار</a><a href="#ops">۱۲. پیکربندی، پایش و تغییر وابستگی</a><a href="#verification">۱۳. معیارهای پذیرش و آزمون</a><a href="#release">۱۴. انتشار و سازگاری</a></nav><article>
+<div class="intro"><b>مشخصات طراحی · پیش از پیاده‌سازی</b><h1>GoStrix · فریم‌ورک ماژولار Go</h1><p>هر برنامه ریشهٔ مستقل دارد. ماژول‌ها با Uber Fx به هم متصل می‌شوند و درخواست‌ها از زنجیرهٔ صریح سیاست‌ها عبور می‌کنند. سرویس‌های کاربردی از جزئیات انتقال و تزریق وابستگی مستقل می‌مانند.</p></div>
 <p>دسترسی سریع به <a href="#router">قرارداد مسیر</a>، <a href="#request-context">زمینهٔ درخواست</a>، <a href="#pools">استخرهای اتصال</a>، <a href="#uow">واحد کار</a>، <a href="#events">رویدادها</a>، <a href="#dispatch">تحویل کار</a> و <a href="#fixtures">ابزار آزمون</a>.</p>
-<section id="scope"><h2><span>۱</span> دامنه و مرز مسئولیت‌ها</h2><p>GoStrix یک ماژول مستقل با مسیر <code>github.com/espitman/GoStrix</code> است. دامنهٔ آن ثبت ماژول، تزریق وابستگی، چرخهٔ عمر، مسیر درخواست، هماهنگی تراکنش، کار ماندگار و ابزار آزمون است. هر برنامه قراردادهای کاربردی، قواعد دسترسی، مخازن، طرح داده، تنظیمات و منابع خود را فراهم می‌کند.</p><aside>این سند مشخصات طراحی است. نمونه‌ها قطعه‌های توضیحی‌اند. هنوز بسته یا نسخهٔ قابل نصب منتشر نشده است. برای نمونه‌های زیر، یک سرویس فهرست اسناد را در نظر بگیرید. اعداد، نام خطاها و بودجه‌های زمانی مثال‌هایی از پیکربندی مصرف‌کننده‌اند.</aside></section>
-<section id="layout"><h2><span>۲</span> ساختار پروژه</h2><p>قراردادهای قابل وارد کردن بیرون از <code>internal</code> قرار می‌گیرند. سازوکارهای خصوصی پشت آن‌ها پنهان می‌شوند. بستهٔ عمومی فقط به قراردادهای لازم وابسته است. آداپتورهای اختیاری از هسته جدا هستند.</p><pre dir="ltr">GoStrix/
-  go.mod
-  go.sum
-  module/
-  config/
-  pipeline/
-  transport/http/
-  transport/ws/
-  telemetry/
-  transaction/
-  jobs/
-  events/
-  testkit/
-  internal/
-  examples/catalog/
-  docs/</pre><h3>جهت وابستگی</h3><p>برنامهٔ میزبان سازنده‌ها و پیکربندی را به ریشهٔ Fx می‌دهد. کنترلر به سرویس و سرویس به رابط کوچک مصرف‌کننده وابسته است. مخزن رابط را پیاده می‌کند. هیچ بستهٔ کتابخانه از برنامهٔ مصرف‌کننده یا مثال‌ها وارد نمی‌کند. جایگزینی آداپتور نباید امضای سرویس را تغییر دهد.</p></section>
-<section id="module"><h2><span>۳</span> قرارداد هر ماژول</h2>
+<section id="usage"><h2>مبنای تحویل</h2><aside>این مخزن در زمان تحویل فقط مستندات دارد. درخت‌ها، فرمان‌ها و نمونه‌ها هدف پیاده‌سازی آینده‌اند. هیچ آزمون، برچسب انتشار یا قابلیت اجرایی در این نسخه تأیید نشده است.</aside><p>از <a href="getting-started.html">راهنمای شروع و ترتیب کار</a> آغاز کنید. برای مرز فایل‌های تولیدی به <a href="modules.html">ساختار ماژول‌ها</a> و برای نام‌گذاری، تولید امن و ارتقا به <a href="cli.html">قرارداد CLI</a> مراجعه کنید. فصل‌های این سند مرجع رفتار زمان اجرا هستند.</p></section><section id="scope"><h2><span>۱</span> دامنه و مرز مسئولیت‌ها</h2><p>GoStrix یک ماژول مستقل با مسیر <code>github.com/espitman/GoStrix</code> است. دامنهٔ آن ثبت ماژول، تزریق وابستگی، چرخهٔ عمر، مسیر درخواست، هماهنگی تراکنش، کار ماندگار و ابزار آزمون است. هر برنامه قراردادهای کاربردی، قواعد دسترسی، مخازن، طرح داده، تنظیمات و منابع خود را فراهم می‌کند.</p><aside>چارچوب، ابزار خط فرمان و قالب‌ها در یک مخزن با یک go.mod نسخه‌گذاری می‌شوند. برنامهٔ تولیدشده مخزن، go.mod و تاریخچهٔ مستقل دارد و کتابخانه را با نسخهٔ مشخص دریافت می‌کند. اعداد و نام‌های مربوط به سرویس فهرست اسناد مثال تنظیمات میزبان‌اند.</aside></section>
+<section id="layout"><h2>۲ ساختار هدف مخزن GoStrix</h2><p>نام بستهٔ ریشه gostrix است. یک ماژول Go با مسیر github.com/espitman/GoStrix داریم. ماژول کاربردی یک گروه سازنده و اتصال Fx است و go.mod جدا ندارد. مسیرهای زیر متعلق به مخزن کتابخانه‌اند.</p><pre dir="ltr">GoStrix/
+├── gostrix.go
+├── go.mod
+├── go.sum
+├── common/
+│   ├── types/         pagination.go, sorting.go, identifier.go, metadata.go
+│   ├── dto/
+│   │   ├── request/   pagination.go, sorting.go
+│   │   └── response/  pagination.go, error.go, validation.go
+│   ├── context/       context.go, principal.go
+│   ├── guard/         guard.go
+│   ├── interceptor/   interceptor.go, next.go
+│   ├── pipe/          pipe.go, validation.go
+│   ├── filter/        filter.go
+│   └── exception/     exception.go, bad_request.go, unauthorized.go,
+│                      forbidden.go, not_found.go, conflict.go, internal_error.go
+├── module/
+│   ├── module.go
+│   ├── config/        module.go, config.go, loader.go, validation.go
+│   ├── database/      module.go, database.go, transaction.go, receipt.go
+│   │   └── postgres/  connection.go, pool.go, transaction.go
+│   ├── logger/        module.go, logger.go
+│   │   └── slog/      logger.go
+│   ├── event/         module.go, event.go, bus.go, listener.go
+│   │   └── outbox/    outbox.go, publisher.go, consumer.go
+│   ├── scheduler/     module.go, scheduler.go, task.go
+│   ├── queue/         module.go, queue.go, job.go, worker.go, lease.go, retry.go
+│   │   └── postgres/  store.go, schema.sql
+│   ├── health/        module.go, health.go, checker.go
+│   ├── metrics/       module.go, metrics.go
+│   └── websocket/     module.go, connection.go, handler.go, server.go
+├── router/
+│   ├── router.go, route.go, group.go, registry.go
+│   ├── pipeline.go, middleware.go, request.go, response.go
+│   ├── server.go, proxy.go
+│   └── chi/           adapter.go
+├── cli/
+│   ├── cmd/gostrix/   main.go
+│   ├── commands/      new.go, generate.go, run.go, build.go,
+│   │                  test.go, update.go, version.go
+│   └── generator/     project.go, module.go, component.go, renderer.go
+├── templates/
+│   ├── embed.go
+│   ├── project/
+│   ├── module/
+│   └── components/
+├── testkit/           application.go, clock.go, identifier.go, request.go
+├── examples/catalog/
+└── docs/              architecture.html, getting-started.html, modules.html, cli.html</pre>
+<h3>مرز وابستگی‌ها</h3><p>پیکان از واردکننده به بستهٔ واردشده است. مالک قرارداد را از مصرف‌کنندهٔ آن مشخص کنید. هر آداپتور به قرارداد والد وابسته است. والد حق وارد کردن فرزند وابسته به خودش را ندارد.</p><pre dir="ltr">application → gostrix → module → Fx
+application → module/config, module/database, router/chi
+router/chi → router → common/*
+module/database/postgres → module/database
+module/queue/postgres → module/queue, module/database
+module/event/outbox → module/event, module/queue, module/database
+cli/cmd/gostrix → cli/commands → cli/generator → templates</pre>
+<p>ریشهٔ برنامه ترکیب نهایی را تعیین می‌کند. آداپتورهای مشخص را در ریشه یا بستهٔ اتصال ثبت کنید. برای نمونه، database.Module قرارداد و تنظیمات را می‌گیرد و سازندهٔ PostgreSQL را ریشه به آن می‌دهد. بستهٔ database نباید postgres را وارد کند. ثبت‌کنندهٔ مشخص هر ماژول یک fx.Option می‌دهد. gostrix.New گزینه‌ها را می‌پذیرد، یک fx.App می‌سازد و خطای گراف را پیش از شروع برمی‌گرداند. module/module.go سیاست نام و قرارداد ثبت را یک‌جا نگه می‌دارد. هیچ Container، رجیستری سراسری یا چرخهٔ عمر موازی Fx نسازید.</p>
+<p>در کتابخانه، <code dir="ltr">common/types</code> نوع‌های عمومی مستقل از انتقال را نگه می‌دارد. بسته‌های <code dir="ltr">common/dto/request</code> و <code dir="ltr">common/dto/response</code> شکل دادهٔ ورودی و خروجی را تعریف می‌کنند. DTO می‌تواند از نوع‌های عمومی استفاده کند. وابستگی معکوس، وارد کردن کد برنامه و قرار دادن قواعد بیزینسی در کتابخانه مجاز نیست. نمونه‌های صفحه‌بندی فقط در مسیرهایی استفاده می‌شوند که آن قرارداد را انتخاب کرده‌اند.</p>
+<p>همین تفکیک در <a href="modules.html#project">بخش مشترک برنامه</a> و <a href="modules.html#business">هر ماژول</a> برقرار است. برای Type و DTO جداگانه مالک تعیین کنید. انتقال به بخش مشترک مستلزم معنای یکسان، قواعد سازگار و تصمیم مشترک دربارهٔ تغییرات است. اگر یک ماژول مالک قواعد است، مصرف‌کننده رفتار لازم را از طریق رابط کوچک دریافت می‌کند. <a href="modules.html#ownership">نمونه‌های مالکیت Type و DTO</a> را ببینید.</p>
+<p>در common/context فقط داده و هویت درخواست قرار دارد. در کد از نام مستعار reqctx برای تفکیک از context استاندارد استفاده کنید. guard و interceptor به دادهٔ درخواست، filter به exception و pipe به انواع ورودی و خطا دسترسی دارند. قراردادهای مشترک به router، ماژول آماده یا Fx وابسته نیستند. router/pipeline.go ترتیب را اجرا می‌کند. router/chi تطبیق روش، مسیر و پارامترهای Chi را انجام می‌دهد. ثبت اولیهٔ همهٔ مسیرها و کارها پیش از نهایی‌سازی صورت می‌گیرد و باز شدن پورت تنها در OnStart مجاز است.</p>
+<p>ماژول‌های اختیاری با انتخاب میزبان فعال می‌شوند. نمونهٔ حداقلی بدون پایگاه، صف و WebSocket باید اجرا شود. CLI و templates وابستگی اجرایی سرور نیستند. نمونه‌ها فقط مصرف‌کننده‌اند. کد محصول testkit را وارد نمی‌کند. فایل آزمون کنار فایل مربوط و با پسوند <code>_test.go</code> قرار می‌گیرد. نمونهٔ اجرایی همان الگوی <a href="modules.html#project">برنامهٔ تولیدشده</a> را دنبال می‌کند.</p></section>
+<section id="module"><h2><span>۳</span> قرارداد هر ماژول</h2><p>این جدول نقش‌ها را در ماژول بیزینس توضیح می‌دهد. نام و مسیر دقیق در <a href="modules.html#business">درخت ماژول</a> آمده است. در module.go تنها سازنده‌ها، اتصال رابط‌ها و ثبت قابلیت قرار می‌گیرند. نمونه‌های کوتاه سند برای خوانایی نام بسته‌های همکار را گاهی حذف کرده‌اند.</p>
 <div class="scroll" tabindex="0"><table><thead>
 <tr><th>فایل</th><th>وظیفه</th><th>مرز</th></tr>
 </thead><tbody>
-<tr><td><code dir="ltr">module.go</code></td><td>ثبت سازنده‌ها، تطبیق رابط‌ها و معرفی مسیرها و کارها</td><td>تنها محل تماس ماژول با Fx، بدون انجام عملیات شبکه هنگام تعریف</td></tr>
-<tr><td><code dir="ltr">controller.go</code></td><td>اعلام مسیر، انتخاب سیاست و تبدیل ورودی معتبر به فراخوانی کاربردی</td><td>بدون SQL، شروع تراکنش یا نوشتن مستقیم پاسخ عادی</td></tr>
-<tr><td><code dir="ltr">service.go</code></td><td>اجرای عملیات کاربردی و تصمیم دربارهٔ مجوز مرتبط با وضعیت، تراکنش و نتیجه</td><td>مستقل از Fx، Chi، کد HTTP و اتصال زنده</td></tr>
-<tr><td><code dir="ltr">repository.go</code></td><td>خواندن و نوشتن با اتصال یا تراکنش تحویلی و تبدیل خطای زیرساخت</td><td>بدون تعیین پاسخ کلاینت یا ثبت نهایی تراکنش متعلق به سرویس</td></tr>
-<tr><td><code dir="ltr">entity.go</code></td><td>مدل و قواعد درونی داده</td><td>بدون وابستگی به DTO یا انواع تولیدی پایگاه</td></tr>
-<tr><td><code dir="ltr">dto.go</code></td><td>ورودی و خروجی نسخه‌دار و تبدیل صریح به مدل کاربردی</td><td>فقط فیلدهای مجاز قرارداد منتشر می‌شوند</td></tr>
-<tr><td><code dir="ltr">guard.go</code> و <code dir="ltr">pipe.go</code></td><td>کنترل دسترسی و تبدیل اختصاصی ورودی</td><td>سیاست‌های عمومی در بسته‌های مشترک قرار دارند</td></tr>
-<tr><td><code dir="ltr">interceptor.go</code> و <code dir="ltr">filter.go</code></td><td>رفتار پیرامون اجرا و نگاشت خطای اختصاصی در صورت نیاز</td><td>حفظ سیاست عمومی و جلوگیری از تولید پاسخ دوم</td></tr>
-<tr><td><code dir="ltr">jobs.go</code> و <code dir="ltr">events.go</code></td><td>تعریف مصرف‌کنندهٔ کار و پیام نسخه‌دار</td><td>واگذاری عملیات به سرویس و رعایت قابلیت اجرای مجدد</td></tr>
-<tr><td><code dir="ltr">errors.go</code> و <code dir="ltr">*_test.go</code></td><td>خطاهای نوع‌دار و آزمون رفتار عمومی</td><td>پیام داخلی بخشی از قرارداد عمومی نیست</td></tr>
+<tr><td><code>module.go</code></td><td>ثبت سازنده‌ها، تطبیق رابط‌ها و معرفی مسیرها و کارها</td><td>تنها محل تماس ماژول با Fx، بدون انجام عملیات شبکه هنگام تعریف</td></tr>
+<tr><td><code>controllers/</code></td><td>اعلام مسیر، انتخاب سیاست و تبدیل ورودی معتبر به فراخوانی کاربردی</td><td>بدون SQL، شروع تراکنش یا نوشتن مستقیم پاسخ عادی</td></tr>
+<tr><td><code>services/</code></td><td>اجرای عملیات کاربردی و تصمیم دربارهٔ مجوز مرتبط با وضعیت، تراکنش و نتیجه</td><td>مستقل از Fx، Chi، کد HTTP و اتصال زنده</td></tr>
+<tr><td><code>repositories/</code></td><td>خواندن و نوشتن با اتصال یا تراکنش تحویلی و تبدیل خطای زیرساخت</td><td>بدون تعیین پاسخ کلاینت یا ثبت نهایی تراکنش متعلق به سرویس</td></tr>
+<tr><td><code>entities/</code></td><td>مدل و قواعد درونی داده</td><td>بدون وابستگی به DTO یا انواع تولیدی پایگاه</td></tr>
+<tr><td><code>types/</code></td><td>نوع‌های دامنه، وضعیت، معیار جست‌وجو و ورودی سرویس</td><td>مستقل از DTO، HTTP، Fx و آداپتور پایگاه</td></tr>
+<tr><td><code>mappers/</code></td><td>تبدیل صریح DTO به ورودی سرویس و نتیجه به DTO خروجی</td><td>بدون دسترسی به مخزن یا تصمیم‌گیری بیزینسی</td></tr>
+<tr><td><code>dto/request/ · dto/response/</code></td><td>ورودی و خروجی نسخه‌دار و تبدیل صریح به مدل کاربردی</td><td>فقط فیلدهای مجاز قرارداد منتشر می‌شوند</td></tr>
+<tr><td><code>guards/ · pipes/</code></td><td>کنترل دسترسی و تبدیل اختصاصی ورودی</td><td>سیاست‌های عمومی در بسته‌های مشترک قرار دارند</td></tr>
+<tr><td><code>interceptors/ · filters/</code></td><td>رفتار پیرامون اجرا و نگاشت خطای اختصاصی در صورت نیاز</td><td>حفظ سیاست عمومی و جلوگیری از تولید پاسخ دوم</td></tr>
+<tr><td><code>jobs/ · events/ · listeners/</code></td><td>تعریف مصرف‌کنندهٔ کار و پیام نسخه‌دار</td><td>واگذاری عملیات به سرویس و رعایت قابلیت اجرای مجدد</td></tr>
+<tr><td><code>exceptions/ · *_test.go</code></td><td>خطاهای نوع‌دار و آزمون رفتار عمومی</td><td>پیام داخلی بخشی از قرارداد عمومی نیست</td></tr>
 </tbody></table></div>
 <p>فقط فایل‌های لازم ساخته می‌شوند. اگر یک سرویس چند عملیات مستقل دارد، فایل‌ها بر اساس نام عملیات تفکیک می‌شوند. بستهٔ جدا زمانی لازم است که مالکیت یا مرز وابستگی واقعاً متفاوت باشد. فایل‌های یک پوشه در Go مرز دسترسی مستقل ندارند.</p>
 <h3>همکاری میان ماژول‌ها</h3>
@@ -86,9 +133,7 @@ func Module() fx.Option {
 <p>در این قرارداد <code dir="ltr">Reader</code> رابط است. <code dir="ltr">NewService</code> آن را دریافت می‌کند و <code dir="ltr">*Service</code> می‌سازد. <code dir="ltr">RegisterRoutes</code> کنترلر و ثبت‌کنندهٔ مسیر را می‌گیرد. راه‌اندازی شنونده به مرحلهٔ شروع موکول می‌شود تا فرصت ثبت همهٔ مسیرها وجود داشته باشد. اجرای صرف <code dir="ltr">fx.Provide</code> برای فعال‌کردن کار پس‌زمینه کافی نیست.</p>
 <h3 id="pools">اتصال Config و استخرها</h3>
 <p>ریشه، تنظیمات معتبر و تغییرناپذیر را فراهم می‌کند. هر ماژول فقط بخش لازم را از سازنده می‌گیرد.</p>
-
 <p>برای عملیات تعاملی و پردازش پس‌زمینه از نوع‌های متمایز استفاده کنید. سقف اتصال، نقش‌ها و سیاست انتظار در اختیار میزبان است. هر استخر یک مالک برای شروع، بررسی سلامت و آزادسازی دارد.</p>
-
 </section>
 <section id="pipeline"><h2><span>۵</span> مسیر اجرای درخواست</h2>
 <p>اپلیکیشن هنگام راه‌اندازی برای هر مسیر یک زنجیرهٔ ثابت می‌سازد. هر مسیر مالک، نام عملیات، نسخه، روش، الگو، سطح دسترسی، نوع ورودی و خروجی، سقف اندازه، مهلت، شرط تکرارپذیری و سیاست‌های اختصاصی دارد. روش و مسیر تکراری، نبود سیاست دسترسی و ناسازگاری قرارداد جلوی آماده شدن برنامه را می‌گیرند.</p>
@@ -245,26 +290,22 @@ type ExceptionFilter interface {
 <h3>مالکیت و ترتیب</h3>
 <p>ساخت برنامه با <code dir="ltr">fx.New</code> شامل تشخیص وابستگی‌ها، ساخت اجزای لازم و اجرای <code dir="ltr">Invoke</code>هاست. سازنده‌ها منابع درازعمر را فعال نمی‌کنند. باز کردن اتصال، شروع حلقه و گرفتن شنونده در <code dir="ltr">OnStart</code> انجام می‌شود. عملیاتی که ممکن است پیش از شروع شکست بخورد باید همان‌جا منابع خودش را آزاد کند.</p>
 <p>هوک‌ها به ترتیب ثبت شروع و به ترتیب معکوس متوقف می‌شوند. برای وابستگی واقعی، ترتیب از اتصال سازنده‌ها به دست می‌آید. برای اجزای مستقلِ نیازمند ترتیب، یک هماهنگ‌کننده در ریشه هوک‌ها را به ترتیب زیر ثبت می‌کند. ترتیب نوشتن چند <code dir="ltr">fx.Provide</code> تضمین زمان اجرا نیست.</p>
-
 <p>شنوندهٔ ضروری باید پیش از اعلام آمادگی متصل باشد. خطای بعدی به ناظر گزارش می‌شود. سلامت منابع اختیاری جداگانه گزارش می‌شود.</p>
 <h3>Context و مهلت‌ها</h3>
-<p>Context هوک فقط برای عملیات آغاز یا توقف است. <code dir="ltr">cmd/catalog</code> برای سرویس یک Context ریشهٔ قابل لغو فراهم می‌کند. حلقه‌ها از ریشهٔ فرایند منشعب می‌شوند. Context درخواست از درخواست ورودی می‌آید و برای کار ماندگار نگهداری نمی‌شود. برای هر تلاش صف، Context مستقل با مهلت مشخص ساخته می‌شود.</p>
+<p>Context هوک فقط برای عملیات آغاز یا توقف است. <code dir="ltr">examples/catalog</code> برای سرویس یک Context ریشهٔ قابل لغو فراهم می‌کند. حلقه‌ها از ریشهٔ فرایند منشعب می‌شوند. Context درخواست از درخواست ورودی می‌آید و برای کار ماندگار نگهداری نمی‌شود. برای هر تلاش صف، Context مستقل با مهلت مشخص ساخته می‌شود.</p>
 <p>در توقف عادی، مرحلهٔ پذیرش ابتدا <code dir="ltr">/readyz</code> را ناموفق، درگاه را از خروج نمونه مطلع و ورودی جدید را محلی مسدود می‌کند. کار و درخواست جاری مشترکاً حداکثر ۱۵ ثانیه برای اتمام فرصت دارند. پس از این مهلت، ریشه لغو می‌شود، عملیات ناتمام باید خارج شود و مالک هر goroutine منتظر پایان آن می‌ماند. اتصال پایگاه پس از خروج مصرف‌کنندگان بسته می‌شود. اگر نمونه هنوز معرفی نشده هم بستن محلی الزامی است.</p>
 <p>بودجهٔ کل توقف باید از فرصت تخلیه بیشتر باشد. بودجهٔ اولیه برای اجرای محلی، ۳۰ ثانیه برای هر یک از شروع و توقف با <code dir="ltr">Run</code> است. این مقدار تضمین پایان کار نیست. در فراخوانی مستقیم <code dir="ltr">Start</code> و <code dir="ltr">Stop</code> مهلت را Context فراخواننده تعیین می‌کند. توقف باید با Context تازه انجام شود. عبور از مهلت کل به‌عنوان توقف ناقص ثبت می‌شود و موفقیت ساختگی برای کار ناتمام نوشته نمی‌شود.</p>
 <h3>شکست و بازگشت</h3>
 <p>اگر <code dir="ltr">OnStart</code> خطا بدهد، Fx هوک‌های موفق قبلی را در جهت معکوس متوقف می‌کند. هوک شکست‌خورده خودش مسئول آزاد کردن منابع نیمه‌ساخته است. اگر شروع نهایی پیش از اعلام آمادگی متوقف شود، اجزای قبلی باید بدون اتکا به هوک پذیرش هم قابل توقف باشند. توقف تکراری عملیات تخلیه یا بستن کانال را دوباره اجرا نمی‌کند.</p>
 <p>در توقف عادی سیگنال به <code dir="ltr">Run</code> می‌رسد. برای خرابی غیرقابل بازیابی پس از شروع، ناظر وضعیت آمادگی را پایین می‌آورد و از طریق <code dir="ltr">fx.Shutdowner</code> با وضعیت خروج ناموفق درخواست توقف می‌دهد. خطای حلقه نباید با خروج ناگهانی از داخل سرویس، اجرای هوک‌ها را دور بزند.</p>
-<pre dir="ltr" tabindex="0"><code>func main() {
-    fx.New(
-        catalog.AppModule(),
-        fx.StartTimeout(30*time.Second),
-        fx.StopTimeout(30*time.Second),
-    ).Run()
-}</code></pre>
+<pre dir="ltr" tabindex="0">func main() {
+    app, err := gostrix.New(AppModule())
+    if err != nil { log.Fatal(err) }
+    app.Run()
+}</pre>
 <p>نمونه فقط مالک چرخهٔ عمر را نشان می‌دهد. خواندن و اعتبارسنجی تنظیمات ورودی و انتخاب ماژول‌های فعال در ورودی هر برنامه انجام می‌شود.</p>
 <h3 id="failure-boundary">مرز خرابی ضروری و اختیاری</h3>
 <p>شکست منبع ضروری آمادگی را متوقف می‌کند. خرابی وابستگی اختیاری تنها مسیرهای نیازمند آن را محدود می‌کند. پس از توقف، حلقه‌ها پیش از استخر اتصال بسته می‌شوند.</p>
-
 </section>
 <section id="jobs"><h2><span>۱۱</span> زمان‌بند، پردازشگر و پیام‌های ماندگار</h2>
 <p>زمان‌بند موعد را تعیین می‌کند و پردازشگر با ظرفیت محدود تلاش‌ها را رزرو می‌کند. برنامهٔ میزبان مالک اجرای حلقه‌هاست. پایگاه مرجع کارهای ماندگار است و کانال محلی فقط سیگنال بیداری است.</p>
@@ -339,7 +380,7 @@ type ExceptionFilter interface {
 <p>برای افزودن بسته ابتدا نام، برنامهٔ مالک و قرارداد عمومی تعیین می‌شوند. سپس نمونه‌های ورودی و خطا، رابط سرویس و مخزن، سازندهٔ ماژول، سیاست مسیر و مصرف‌کننده‌ها ثبت می‌شوند. ریشه آن را دقیقاً یک‌بار اضافه می‌کند. فهرست ثبت‌ها با قرارداد مقایسه می‌شود. در پایان، آزمون سالم، مجوز ناکافی، ورودی نامعتبر، لغو و شکست وابستگی اجرا می‌شوند. برای تغییر ماندگار، ثبت تکراری، تعارض نسخه و شکست پس از ثبت هم الزامی‌اند.</p>
 <p>نسخهٔ مستقل باید با نمونهٔ مصرف‌کننده، شروع و توقف، رقابت درخواست، لغو، خرابی منبع، انقضای اجاره و تحویل تکراری بررسی شود. اجرای حافظه‌ای صحت قفل واقعی را اثبات نمی‌کند. شواهد هر محیط جدا ثبت می‌شوند.</p>
 </section><section id="release"><h2>۱۴ انتشار و سازگاری</h2><p>هر تغییر ابتدا در مخزن اصلی بررسی می‌شود. برای هر نسخه، سطح عمومی بسته‌ها، تغییرات رفتاری، نسخهٔ Go، سازگاری Fx، راهنمای مهاجرت و روش بازگشت ثبت شود. انتشار به شواهد آزمون قرارداد، رقابت، سازگاری آداپتور و ساخت نمونه با وابستگی نسخه‌دار و بدون workspace محلی نیاز دارد.</p><p>برچسب‌ها از الگوی <code>vMAJOR.MINOR.PATCH</code> پیروی می‌کنند. پیش از نسخهٔ پایدار، هر تغییر ناسازگار صریحاً اعلام شود. برای نسخهٔ اصلی دوم و بالاتر پسوند مسیر ماژول متناسب با نسخه تغییر می‌کند. برچسب منتشرشده جابه‌جا نمی‌شود. مصرف‌کننده ارتقا را در مخزن خود ثبت می‌کند.</p><h3>ترتیب توسعه و پذیرش</h3><p>هر ردیف یک پیشنهاد تحویل است. وضعیت اولیهٔ همهٔ ردیف‌ها برنامه‌ریزی‌شده است.</p><div class="scroll"><table><thead><tr><th>برش</th><th>پس از</th><th>خروجی و مرجع</th><th>شاهد پذیرش مستقل</th></tr></thead><tbody><tr id="K01"><td><a href="#K01"><bdi class="tag">K01</bdi></a></td><td>آغاز</td><td><a href="#scope">مرزبندی وابستگی‌ها</a></td><td>وابستگی دامنه به انتقال و واردسازی اجزای خصوصی در بازبینی رد شوند.</td></tr>
-<tr id="K02"><td><a href="#K02"><bdi class="tag">K02</bdi></a></td><td><a href="#K01"><bdi class="tag">K01</bdi></a></td><td><a href="#layout">ساختار مخزن و سه فرمان</a></td><td>هر فرمان جدا ساخته شود و بستهٔ مشترک به فرمان وابسته نباشد.</td></tr>
+<tr id="K02"><td><a href="#K02"><bdi class="tag">K02</bdi></a></td><td><a href="#K01"><bdi class="tag">K01</bdi></a></td><td><a href="#layout">ساختار کتابخانه، CLI و نمونه</a></td><td>مسیر ماژول و مرز بسته‌ها مشخص باشد. وابستگی types به DTO در هر سه سطح رد شود. کتابخانه به فرمان CLI، قالب یا نمونه وابستگی نداشته باشد. ساخت واقعی ابزار و نمونه در مرحلهٔ مربوط تأیید می‌شود.</td></tr>
 <tr id="K03"><td><a href="#K03"><bdi class="tag">K03</bdi></a></td><td><a href="#K02"><bdi class="tag">K02</bdi></a></td><td><a href="#ops">تنظیمات و اسرار</a></td><td>مقدار ناشناخته و مقصد نامعتبر بدون افشای راز رد شوند.</td></tr>
 <tr id="K04"><td><a href="#K04"><bdi class="tag">K04</bdi></a></td><td><a href="#K03"><bdi class="tag">K03</bdi></a></td><td><a href="#module">قرارداد ثبت ماژول</a></td><td>قرارداد عمومی قابل مصرف و ثبت تکراری مردود باشد.</td></tr>
 <tr id="K05"><td><a href="#K05"><bdi class="tag">K05</bdi></a></td><td><a href="#K04"><bdi class="tag">K04</bdi></a></td><td><a href="#fx">سازنده‌ها و گراف Fx</a></td><td>کمبود وابستگی و چرخه پیش از پذیرش درخواست آشکار شوند.</td></tr>
@@ -350,7 +391,7 @@ type ExceptionFilter interface {
 <tr id="K10"><td><a href="#K10"><bdi class="tag">K10</bdi></a></td><td><a href="#K09"><bdi class="tag">K09</bdi></a></td><td><a href="#lifecycle">زمینه و مهلت</a></td><td>لغو به عملیات وابسته برسد و کار مستقل زمینهٔ منقضی نگیرد.</td></tr>
 <tr id="K11"><td><a href="#K11"><bdi class="tag">K11</bdi></a></td><td><a href="#K10"><bdi class="tag">K10</bdi></a></td><td><a href="#policies">Guard</a></td><td>رد هویت پیش از خواندن بدنه و اجرای سرویس باشد.</td></tr>
 <tr id="K12"><td><a href="#K12"><bdi class="tag">K12</bdi></a></td><td><a href="#K11"><bdi class="tag">K11</bdi></a></td><td><a href="#policies">Interceptor</a></td><td>ورود و بازگشت در مسیر موفق و شکست با ترتیب مصوب ثبت شود.</td></tr>
-<tr id="K13"><td><a href="#K13"><bdi class="tag">K13</bdi></a></td><td><a href="#K12"><bdi class="tag">K12</bdi></a></td><td><a href="#policies">Pipe</a></td><td>ورودی نامعتبر به کنترلر نرسد و خروجی معتبر نوع‌دار باشد.</td></tr>
+<tr id="K13"><td><a href="#K13"><bdi class="tag">K13</bdi></a></td><td><a href="#K12"><bdi class="tag">K12</bdi></a></td><td><a href="#policies">Pipe</a></td><td>ورودی نامعتبر به کنترلر نرسد. نگاشت DTO معتبر به ورودی سرویس و محدود بودن DTO خروجی به فیلدهای مجاز آزموده شود.</td></tr>
 <tr id="K14"><td><a href="#K14"><bdi class="tag">K14</bdi></a></td><td><a href="#K13"><bdi class="tag">K13</bdi></a></td><td><a href="#errors">Exception Filter</a></td><td>اولویت مسیر، ماژول و سراسری رعایت شود و پاسخ دوم نوشته نشود.</td></tr>
 <tr id="K15"><td><a href="#K15"><bdi class="tag">K15</bdi></a></td><td><a href="#K14"><bdi class="tag">K14</bdi></a></td><td><a href="#data">مخزن و واحد کار</a></td><td>شکست داخلی کل واحد تودرتو را برگرداند و اتصال آزاد شود.</td></tr>
 <tr id="K16"><td><a href="#K16"><bdi class="tag">K16</bdi></a></td><td><a href="#K15"><bdi class="tag">K15</bdi></a></td><td><a href="#data">رسید و تکرار امن</a></td><td>تکرار یک قصد همان نتیجه و تغییر بدنه تعارض بدهد.</td></tr>
@@ -359,4 +400,4 @@ type ExceptionFilter interface {
 <tr id="K19"><td><a href="#K19"><bdi class="tag">K19</bdi></a></td><td><a href="#K18"><bdi class="tag">K18</bdi></a></td><td><a href="#jobs">صندوق خروجی و مصرف</a></td><td>قطع پس از ثبت به تحویل دوباره با یک اثر منجر شود.</td></tr>
 <tr id="K20"><td><a href="#K20"><bdi class="tag">K20</bdi></a></td><td><a href="#K14"><bdi class="tag">K14</bdi></a></td><td><a href="#transport">آداپتور عبور و ارتقا</a></td><td>مسیر عبوری بدنه را بازنویسی نکند و پس از ارتقا خطای HTTP ننویسد.</td></tr>
 <tr id="K21"><td><a href="#K21"><bdi class="tag">K21</bdi></a></td><td><a href="#K19"><bdi class="tag">K19</bdi></a> <a href="#K20"><bdi class="tag">K20</bdi></a></td><td><a href="#verification">افزودن و حذف قابلیت نمونه</a></td><td>مسیر، تراکنش، کار و گزارش از نقاط اتصال عمومی فعال و بدون ویرایش هسته جدا شوند.</td></tr>
-</tbody></table></div></section><footer><a href="#top">بازگشت به آغاز ↑</a></footer></article></main></body></html>
+</tbody></table></div><h3>پذیرش ابزار توسعه</h3><p>پس از K21، نمونهٔ مستقل را با تمام مراحل <a href="cli.html#accept">پذیرش CLI</a> بررسی کنید. قبولی K01 تا K21 به‌تنهایی برای انتشار مجموعه کافی نیست.</p></section><footer><a href="#top">بازگشت به آغاز ↑</a></footer></article></main></body></html>
