@@ -1,0 +1,5 @@
+package filters
+import("context";"github.com/espitman/GoStrix/common/filter";"github.com/espitman/GoStrix/common/dto/response")
+type {{.Type}}Filter struct{}
+func({{.Type}}Filter)Match(error)bool{return false}
+func({{.Type}}Filter)Map(context.Context,error)filter.Failure{return filter.Failure{Status:500,Error:response.Error{Code:"INTERNAL_ERROR"}}}

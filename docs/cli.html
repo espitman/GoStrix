@@ -1,38 +1,95 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoStrix | قرارداد ابزار خط فرمان</title><link rel="stylesheet" href="assets/docs.css"><style>
-html{scroll-padding-top:20px}nav{max-height:92vh;overflow:auto;font-size:14px}nav a{padding:5px 9px}header a:last-child{letter-spacing:normal;font-weight:500}header a:last-child:before{content:none}
-.intro{border-radius:14px;background:linear-gradient(125deg,#104658,#10243e);color:#e1f3f5;padding:clamp(20px,4vw,36px)}h1{color:white}.intro b{color:#7ee6d3}.intro p{margin-bottom:0}h2 span{color:#08796f;margin-left:6px}aside{padding:14px 20px;border-right:4px solid #269e91;background:#ecf8f6;border-radius:8px}pre,pre code{font:14px/1.8 ui-monospace,monospace,Vazirmatn;color:#fafcff}td,th{vertical-align:top}td:first-child{width:24%;font-weight:600}td{min-width:145px}table{min-width:550px}a:focus-visible,[tabindex]:focus-visible{outline:2px solid #c06f28}section:target h2 span{background:#d7f0ec;border-radius:6px;padding:3px 7px}
-@media(max-width:850px){nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));white-space:normal;max-height:none;gap:4px}nav a{background:#e8eff5}footer{flex-wrap:wrap}h2{font-size:20px}pre{padding:14px}}
-@media print{.intro,.intro h1,.intro b,pre code{background:white;color:black}.scroll{overflow:visible}table{font-size:11px;min-width:0}td,th{min-width:0;padding:4px}}
-</style></head>
-<body id="top"><header><div><a href="architecture.html">GoStrix</a><a href="architecture.html">معماری</a></div></header>
-<main><nav><a href="#commands">فرمان‌ها و اثر هرکدام</a><a href="#paths">تطبیق نوع با خروجی</a><a href="#contracts">Type و DTO در سه سطح</a><a href="#templates">قالب، پیکربندی و ثبت</a><a href="#safety">نوشتن امن و ارتقا</a><a href="#accept">شروط پذیرش CLI</a><a href="architecture.html">معماری</a><a href="getting-started.html">شروع و تحویل</a><a href="modules.html">ساختار ماژول‌ها</a></nav><article><div class="intro"><b>GoStrix · مشخصات پیش از ساخت</b><h1>قرارداد ابزار خط فرمان</h1><p>فرمان‌های زیر مشخصات نسخهٔ هدف هستند. هنوز فایل اجرایی یا نسخهٔ نصب‌شدنی منتشر نشده است.</p></div><section id="commands"><h2>فرمان‌ها و اثر هرکدام</h2><div class="scroll"><table><thead><tr><th>فرمان</th><th>رفتار الزامی</th></tr></thead><tbody><tr><td>gostrix new my-app --module example.org/my-app</td><td>ساخت پروژهٔ مستقل در مقصد جدید، ثبت مسیر Go، انتخاب نسخهٔ سازگار، حل وابستگی و ساخت نمونهٔ محلی. در نبود مسیر ماژول آن را بپرسید و در اجرای غیرتعاملی بدون ورودی لازم متوقف شوید.</td></tr><tr><td>gostrix generate module users</td><td>ساخت اسکلت users و معرفی آن به فهرست ماژول‌های برنامه طبق قرارداد ثبت.</td></tr><tr><td>gostrix generate TYPE users/NAME</td><td>ساخت یک فایل در پوشهٔ نوع انتخابی در ماژول موجود. اگر ماژول وجود ندارد خطای مشخص برگردد.</td></tr><tr><td>gostrix generate TYPE NAME --common</td><td>تولید در بخش مشترک ریشهٔ جاری برای نوع‌های مجاز جدول. در مخزن کتابخانه فقط type و dto مجازند. هم‌زمانی مقصد ماژولی و پرچم مشترک رد شود.</td></tr><tr><td>gostrix run</td><td>اجرای go run . از ریشهٔ پروژه و انتقال درخواست توقف به فرایند. کد خروج منعکس شود.</td></tr><tr><td>gostrix test</td><td>اجرای go test ./... با امکان ارسال آرگومان صریح پس از -- و گزارش وضعیت شکست.</td></tr><tr><td>gostrix build</td><td>ساخت برنامه از ریشه با go build . و اعلام مسیر خروجی. خطای کامپایل پنهان نشود.</td></tr><tr><td>gostrix update</td><td>نمایش نسخهٔ فعلی و نسخهٔ مقصد سازگار، تأیید تغییر و ارتقای وابستگی. تغییر نسخهٔ اصلی نیازمند انتخاب و مهاجرت صریح است.</td></tr><tr><td>gostrix version</td><td>نمایش نسخهٔ CLI، نسخهٔ قالب و درون پروژه نسخهٔ انتخابی کتابخانه.</td></tr></tbody></table></div><p>ورودی نامعتبر، برخورد فایل یا شکست ابزار Go کد خروج غیرصفر دارد. گزارش خطا در stderr و خروجی عادی در stdout است. هیچ فرمانی تغییرات را خودکار به مخزن بیرونی ارسال نمی‌کند.</p></section><section id="paths"><h2>تطبیق نوع با خروجی</h2><div class="scroll"><table><thead><tr><th>نوع</th><th>نمونهٔ ورودی</th><th>مسیر نسبت به modules/users/</th><th>مشترک</th></tr></thead><tbody><tr><td>controller</td><td>users/profile</td><td>controllers/profile.go</td><td>خیر</td></tr><tr><td>service</td><td>users/profile</td><td>services/profile.go</td><td>خیر</td></tr><tr><td>repository</td><td>users/profile</td><td>repositories/profile.go</td><td>خیر</td></tr><tr><td>entity</td><td>users/profile</td><td>entities/profile.go</td><td>خیر</td></tr><tr><td>type</td><td>users/user-status</td><td>types/user_status.go</td><td>بله</td></tr><tr><td>dto</td><td>users/create-user --request</td><td>dto/request/create_user.go</td><td>بله</td></tr><tr><td>dto</td><td>users/user --response</td><td>dto/response/user.go</td><td>بله</td></tr><tr><td>guard</td><td>users/ownership</td><td>guards/ownership.go</td><td>بله</td></tr><tr><td>interceptor</td><td>users/audit</td><td>interceptors/audit.go</td><td>بله</td></tr><tr><td>pipe</td><td>users/create-user</td><td>pipes/create_user.go</td><td>بله</td></tr><tr><td>filter</td><td>users/not-found</td><td>filters/not_found.go</td><td>بله</td></tr><tr><td>exception</td><td>users/not-found</td><td>exceptions/not_found.go</td><td>بله</td></tr><tr><td>event</td><td>users/created</td><td>events/created.go</td><td>خیر</td></tr><tr><td>listener</td><td>users/created</td><td>listeners/created.go</td><td>خیر</td></tr><tr><td>job</td><td>users/cleanup</td><td>jobs/cleanup.go</td><td>خیر</td></tr><tr><td>mapper</td><td>users/profile</td><td>mappers/profile.go</td><td>خیر</td></tr><tr><td>middleware</td><td>logging --common</td><td>common/middleware/logging.go از ریشه</td><td>فقط مشترک</td></tr></tbody></table></div><pre dir="ltr">gostrix generate module users
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoStrix | CLI reference</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body id="top">
+<header><div><a href="getting-started.html">GoStrix</a><span>Go framework · v0.1.0</span></div></header>
+<main><nav aria-label="Documentation">
+<a href="getting-started.html">Getting started</a><a href="architecture.html">Architecture</a><a href="modules.html">Modules</a><a href="cli.html" aria-current="page">CLI reference</a>
+<hr>
+<a href="#commands">Commands</a>
+<a href="#paths">Component paths</a>
+<a href="#contracts">Types and DTOs at three levels</a>
+<a href="#templates">Templates and registration</a>
+<a href="#safety">Safe writes and upgrades</a>
+<a href="#accept">Acceptance checks</a>
+</nav><article>
+<h1>CLI reference</h1>
+<p>Build the local binary with <code>go build -o ./gostrix ./cli/cmd/gostrix</code>. Use the <a href="getting-started.html#local-cli">local proxy</a> to generate a project before release.</p>
+<section id="commands"><h2>Commands</h2>
+<div class="scroll"><table><thead>
+<tr><th>Command</th><th>Effect</th></tr>
+</thead><tbody>
+<tr><td>gostrix new my-app --module example.org/my-app --version VERSION</td><td>Create an independent application at a new destination, resolve dependencies and verify the build. Interactive sessions prompt for a missing module path. Unattended execution requires a module path. Development builds require an explicit available version.</td></tr>
+<tr><td>gostrix generate module users</td><td>Create the module skeleton and register it once.</td></tr>
+<tr><td>gostrix generate TYPE users/NAME</td><td>Create one component in an existing module. Reject unknown modules.</td></tr>
+<tr><td>gostrix generate TYPE NAME --common</td><td>Use the current root’s common folder. A module path conflicts with this flag.</td></tr>
+<tr><td>gostrix run</td><td>Execute go run . and forward termination signals to the process group on POSIX systems.</td></tr>
+<tr><td>gostrix test -- -race</td><td>Run go test ./... and pass explicit arguments after the separator.</td></tr>
+<tr><td>gostrix build</td><td>Build the application with go build . and report its output name.</td></tr>
+<tr><td>gostrix update [VERSION] [--yes]</td><td>Preview the current and target versions. Without a target, look up the latest stable version of the same major. Confirm with --yes. Major changes require explicit migration.</td></tr>
+<tr><td>gostrix version</td><td>Print the CLI version, template version and selected library dependency when available.</td></tr>
+</tbody></table></div>
+<p>Invalid inputs, conflicts and Go command failures return nonzero exit codes. Normal output goes to stdout and errors to stderr. Commands never push repository changes.</p>
+</section>
+<section id="paths"><h2>Component paths</h2>
+<p>Paths are relative to modules/users/ except for common-only middleware. Shared generation uses the same subpath under common/.</p>
+<div class="scroll"><table><thead>
+<tr><th>Kind</th><th>Example argument</th><th>Output</th><th>Shared</th></tr>
+</thead><tbody>
+<tr><td>controller</td><td>users/profile</td><td>controllers/profile.go</td><td>No</td></tr>
+<tr><td>service</td><td>users/profile</td><td>services/profile.go</td><td>No</td></tr>
+<tr><td>repository</td><td>users/profile</td><td>repositories/profile.go</td><td>No</td></tr>
+<tr><td>entity</td><td>users/profile</td><td>entities/profile.go</td><td>No</td></tr>
+<tr><td>type</td><td>users/user-status</td><td>types/user_status.go</td><td>Yes</td></tr>
+<tr><td>dto</td><td>users/create-user --request</td><td>dto/request/create_user.go</td><td>Yes</td></tr>
+<tr><td>dto</td><td>users/user --response</td><td>dto/response/user.go</td><td>Yes</td></tr>
+<tr><td>guard</td><td>users/ownership</td><td>guards/ownership.go</td><td>Yes</td></tr>
+<tr><td>interceptor</td><td>users/audit</td><td>interceptors/audit.go</td><td>Yes</td></tr>
+<tr><td>pipe</td><td>users/create-user</td><td>pipes/create_user.go</td><td>Yes</td></tr>
+<tr><td>filter</td><td>users/not-found</td><td>filters/not_found.go</td><td>Yes</td></tr>
+<tr><td>exception</td><td>users/not-found</td><td>exceptions/not_found.go</td><td>Yes</td></tr>
+<tr><td>event</td><td>users/created</td><td>events/created.go</td><td>No</td></tr>
+<tr><td>listener</td><td>users/created</td><td>listeners/created.go</td><td>No</td></tr>
+<tr><td>job</td><td>users/cleanup</td><td>jobs/cleanup.go</td><td>No</td></tr>
+<tr><td>mapper</td><td>users/profile</td><td>mappers/profile.go</td><td>No</td></tr>
+<tr><td>middleware</td><td>logging --common</td><td>common/middleware/logging.go</td><td>Only</td></tr>
+</tbody></table></div>
+<pre tabindex="0">gostrix generate module users
 gostrix generate guard users/ownership
 gostrix generate guard users/active-user
 gostrix generate interceptor users/audit
 gostrix generate guard auth --common
-gostrix generate filter global --common</pre><p>پیش‌فرض پیشنهادی برای اسکلت اولیه، module.go، controllers/users.go، services/users.go و services/users_test.go است. ماژول باید بدون استفاده از پایگاه و بدون باز کردن مسیر عمومی تازه قابل ساخت باشد. DTO دقیقاً یکی از جهت‌های request یا response را می‌گیرد. نام فایل به snake_case و نام نوع به PascalCase تبدیل می‌شود. نام فایل پسوند تکراری نوع ندارد. مثلاً active-user به active_user.go و ActiveUserGuard می‌رسد. تبدیل جمع به مفرد انجام نمی‌شود.</p></section><section id="contracts"><h2>Type و DTO در سه سطح</h2>
-<p>پیش از انتخاب <code dir="ltr">--common</code>، <a href="modules.html#ownership">مالکیت و قواعد تغییر قرارداد</a> را بررسی کنید. این پرچم فقط مقصد فایل جدید را تعیین می‌کند. برای نمونه، در ریشهٔ برنامه مبلغ با قواعد مشترک سفارش و پرداخت را با <code dir="ltr">gostrix generate type money --common</code> و خلاصهٔ اختصاصی خریدار را در ماژول موجود سفارش با <code dir="ltr">gostrix generate dto orders/buyer --response</code> بسازید.</p>
-<p>فرمان را از ریشهٔ مقصد اجرا کنید. برای هر نمونه، مسیر خروجی نسبت به همان ریشه نوشته شده است. پوشه‌های لازم در نخستین تولید ساخته می‌شوند.</p>
-<h3>۱. مشترک کتابخانه</h3>
-<p>در ریشهٔ سورس <a href="architecture.html#layout">GoStrix</a> با مسیر ماژول <code dir="ltr">github.com/espitman/GoStrix</code> در go.mod، فقط برای قرارداد عمومی کتابخانه از این فرمان‌ها استفاده کنید.</p>
-<pre dir="ltr">gostrix generate type pagination --common           # common/types/pagination.go
+gostrix generate filter global --common</pre>
+<p>The generated users skeleton contains module.go, controllers/users.go, services/users.go and services/users_test.go. It compiles without a database and adds no public route. Names retain their grammatical number. The name active-user produces active_user.go and ActiveUserGuard.</p>
+</section>
+<section id="contracts"><h2>Types and DTOs at three levels</h2>
+<p>Check <a href="modules.html#ownership">contract ownership</a> first. For instance, use <code>gostrix generate type money --common</code> for shared application money rules and <code>gostrix generate dto orders/buyer --response</code> for a buyer summary owned by orders.</p>
+<h3 id="framework">Library common</h3>
+<p>Run at the GoStrix source root identified by its go.mod module path. Only shared type and dto generation is available there. The following examples illustrate existing files. Repeating them reports a conflict.</p>
+<pre tabindex="0">gostrix generate type pagination --common           # common/types/pagination.go
 gostrix generate dto pagination --request --common  # common/dto/request/pagination.go
 gostrix generate dto pagination --response --common # common/dto/response/pagination.go</pre>
-<h3>۲. مشترک برنامه</h3>
-<p>در ریشهٔ <a href="modules.html#project">برنامه</a> با go.mod و gostrix.json معتبر، مقصد از commonDir خوانده می‌شود. مقدار پیش‌فرض common است. فرمان به سورس وابستگی‌ها یا حافظهٔ نهان Go دست نمی‌زند.</p>
-<pre dir="ltr">gostrix generate type tenant-id --common              # common/types/tenant_id.go
+<h3 id="application">Application common</h3>
+<p>Run from the application root with go.mod and gostrix.json. The generator reads commonDir, which defaults to common. It leaves downloaded dependencies untouched.</p>
+<pre tabindex="0">gostrix generate type tenant-id --common              # common/types/tenant_id.go
 gostrix generate dto date-range --request --common     # common/dto/request/date_range.go
 gostrix generate dto tenant-summary --response --common # common/dto/response/tenant_summary.go</pre>
-<h3>۳. اختصاصی ماژول</h3>
-<p>برای <a href="modules.html#business">ماژول موجود users</a> نام ماژول را پیش از نام جزء بیاورید. مقصد از modulesDir خوانده می‌شود.</p>
-<pre dir="ltr">gostrix generate type users/user-status       # modules/users/types/user_status.go
+<h3 id="feature">Module-local contracts</h3>
+<p>Run from the application root with an existing users module. The generator reads modulesDir.</p>
+<pre tabindex="0">gostrix generate type users/user-status       # modules/users/types/user_status.go
 gostrix generate type users/create-user-input # modules/users/types/create_user_input.go
 gostrix generate dto users/create-user --request # modules/users/dto/request/create_user.go
 gostrix generate dto users/user --response       # modules/users/dto/response/user.go</pre>
-<p>نام نوع بدون پسوند اضافی ساخته می‌شود. برای نمونه، خروجی‌های ماژول به ترتیب <code dir="ltr">types.UserStatus</code>، <code dir="ltr">types.CreateUserInput</code>، <code dir="ltr">request.CreateUser</code> و <code dir="ltr">response.User</code> هستند. نام یکسان در بسته‌های متفاوت مجاز است.</p>
-<aside>برای dto دقیقاً یکی از --request و --response الزامی است. برای type هیچ‌کدام مجاز نیست. ریشهٔ ناشناخته یا مبهم، نام ساده بدون --common و مسیر ماژولی همراه --common پیش از نوشتن رد می‌شوند. هر فرمان یک فایل مستقل می‌سازد و module.go، رجیستری، مسیرها و فایل‌های قبلی را تغییر نمی‌دهد.</aside></section>
-<section id="templates"><h2>قالب، پیکربندی و ثبت</h2><pre dir="ltr">templates/
+<p>These examples yield types.UserStatus, types.CreateUserInput, request.CreateUser and response.User. Different packages may use the same type name.</p>
+<aside>DTOs require exactly one direction flag. Types accept neither. An ambiguous root, missing module prefix without --common or a module prefix combined with --common is invalid. Component generation leaves the registry, module.go and previous files alone.</aside>
+</section>
+<section id="templates"><h2>Templates and registration</h2>
+<pre tabindex="0">templates/
 ├── embed.go
 ├── project/       main.go.tmpl, app.module.go.tmpl, go.mod.tmpl,
 │                  gostrix.json.tmpl, env.example.tmpl, gitignore.tmpl, config/
@@ -41,11 +98,26 @@ gostrix generate dto users/user --response       # modules/users/dto/response/us
                    entity.go.tmpl, type.go.tmpl, dto.go.tmpl, guard.go.tmpl, pipe.go.tmpl,
                    interceptor.go.tmpl, filter.go.tmpl, exception.go.tmpl,
                    event.go.tmpl, listener.go.tmpl, job.go.tmpl,
-                   mapper.go.tmpl, middleware.go.tmpl</pre><p>قالب type.go.tmpl بستهٔ types را تولید می‌کند. قالب dto.go.tmpl بر اساس جهت، بستهٔ request یا response را انتخاب می‌کند. قالب‌ها با go:embed در بستهٔ templates جاسازی می‌شوند. مسئول خواندن تنظیمات و انتخاب قالب، cli/generator است. commands فقط ورودی، اجرای عملیات و گزارش را مدیریت می‌کند. فایل تنظیمات زیر نمونهٔ پیشنهادی است. نسخهٔ کتابخانه فقط از go.mod خوانده می‌شود.</p><pre dir="ltr">{
+                   mapper.go.tmpl, middleware.go.tmpl</pre>
+<p>The templates package embeds files using go:embed. The generator chooses the template and renders the Go package. The commands package handles input, execution and reporting. The type template selects package types. The DTO template selects request or response according to direction.</p>
+<pre tabindex="0">{
   &quot;schemaVersion&quot;: 1,
   &quot;templateVersion&quot;: 1,
   &quot;modulesDir&quot;: &quot;modules&quot;,
   &quot;commonDir&quot;: &quot;common&quot;,
   &quot;fileNaming&quot;: &quot;snake_case&quot;,
   &quot;templatesDir&quot;: null
-}</pre><p>پیش‌فرض ثبت ماژول، نگهداری فایل اختصاصی modules/registry_gen.go است که ابتدا با فهرست خالی ساخته می‌شود. app.module.go فهرست خروجی را صریحاً ترکیب می‌کند. فقط generate module مجاز است فایل تولیدی را با ترتیب قطعی نام ماژول‌ها به‌روز کند. فایل فاقد نشانگر تولید یا دارای ویرایش دستی بدون بررسی جایگزین نشود. هنگام تولید Component، مسیر اتصال لازم به توسعه‌دهنده گزارش می‌شود. ترتیب واقعی سیاست‌ها باید در کد برنامه تعیین شود.</p></section><section id="safety"><h2>نوشتن امن و ارتقا</h2><p>نام ماژول یک شناسهٔ مجاز بستهٔ Go است. نام جزء از حروف لاتین، رقم پس از حرف اول و جداکنندهٔ خط تیره یا زیرخط ساخته می‌شود. نام رزروشده، نام خالی، مسیر مطلق، خروج از ریشه، پیوند نمادین به بیرون، تداخل پس از تبدیل نام و برخورد بدون حساسیت به بزرگی حروف را پیش از نوشتن رد کنید.</p><p>ابتدا فهرست تغییرات را بسازید. در حالت --dry-run فقط فهرست نمایش داده شود. خروجی را در محدودهٔ موقت آماده و فایل‌های Go را با go/format بررسی کنید. در تعارض، فایل کاربر را دست‌نخورده بگذارید. در شکست میانی فقط تغییرات همین اجرا را برگردانید. اجرای تکراری نباید ثبت تکراری ایجاد کند. هیچ راز واقعی در فایل نمونه یا گزارش تولید نشود.</p><p>برای ارتقا، نسخهٔ فعلی و مقصد و تغییرات ناسازگار گزارش شوند. تغییر وابستگی با go get و go mod tidy و سپس ساخت و آزمون در حالت GOWORK=off کنترل شود. نسخهٔ حل‌شده را تطبیق دهید. در شکست، وضعیت اولیهٔ go.mod و go.sum با حفظ تغییرات کاربر بازیابی شود. ارتقا فایل‌های بیزینس یا قالب‌های قبلاً تولیدشده را بازنویسی نمی‌کند. نسخهٔ CLI مستقلاً به‌روز می‌شود.</p></section><section id="accept"><h2>شروط پذیرش CLI</h2><ol><li>از مسیر خالی و با نسخهٔ مشخص، پروژه‌ای بسازید و بدون دسترسی به درخت سورس کتابخانه اجرا کنید.</li><li>ماژول users را بسازید. ثبت دقیقاً یک‌بار و اجرای آزمون سرویس بررسی شود.</li><li>دو Guard اختصاصی و یک Guard مشترک بسازید. سه فایل مستقل و حفظ محتوای module.go و فایل اول پس از تولید بعدی اثبات شود.</li><li>در هر سه سطح، مسیر و نام بستهٔ Type و هر دو جهت DTO را ابتدا با --dry-run و سپس با تولید واقعی در مقصد خالی بررسی کنید. ساخت و آزمون Go باید موفق باشد. حفظ فایل‌های قبلی، رجیستری و module.go را کنترل کنید.</li><li>جهت غایب یا دوگانه برای dto، جهت روی type، ریشهٔ نامعتبر، مقصد متناقض و برخورد نام باید بدون تغییر فایل‌ها با کد غیرصفر رد شوند.</li><li>هر ردیف جدول مسیرها را با ورودی معتبر و نام نامعتبر بسنجید. خطای خروج از مسیر، برخورد نام و قطع تولید نباید اثری بیرون از مقصد باقی بگذارد.</li><li>در نسخهٔ ناسازگار، به‌روزرسانی متوقف شود. ارتقای موفق و بازگشت از شکست با مقایسهٔ فایل‌های کاربر و نسخهٔ نهایی اثبات شود.</li></ol></section><footer><a href="#top">بازگشت به آغاز ↑</a><a href="architecture.html">معماری</a></footer></article></main></body></html>
+}</pre>
+<p>Read the library version from go.mod. The current generator supports built-in templates. Keep templatesDir null. The application root combines modules.All() with the other providers. A new project has an empty modules/registry_gen.go. Only module generation changes this file and sorts entries deterministically. A mismatch with the expected generated content stops generation. Connect individual components manually and define policy ordering in code.</p>
+</section>
+<section id="safety"><h2>Safe writes and upgrades</h2>
+<p>Module names must be legal Go package identifiers. Component names start with a Latin letter and may use digits, hyphens or underscores. Reject keywords, absolute paths, traversal, symlink escapes, normalized collisions and case-only conflicts. Use --dry-run with new or generate to see the plan without writing files.</p>
+<p>The generator formats Go output before writing. New projects are built in a staging directory. Component files are created exclusively. If writing fails, remove only files and directories created by that invocation. Generated examples must contain no real credentials.</p>
+<p>An upgrade runs go get, go mod tidy, build and tests with GOWORK=off. Verify the resolved version. Restore go.mod and go.sum on failure and preserve preexisting edits. Upgrades leave application code and previously generated templates alone. Update the CLI independently.</p>
+</section>
+<section id="accept"><h2>Acceptance checks</h2>
+<p>Build an independent versioned project outside the library workspace. Generate users, verify one registration and run its service test. Generate two module guards and one shared guard. Compare the first guard and module.go before and after.</p>
+<p>For each ownership level, compare dry-run paths with real output in a clean destination. Check both DTO directions and internal types. Verify generated packages compile and retain unrelated files.</p>
+<p>Reject conflicting directions, direction flags on type, unsafe roots, invalid names and interrupted writes. Exercise every component row. Verify a successful compatible update, refusal of major upgrades and restoration of the original module files after a failed update.</p>
+</section><footer><a href="#top">Back to top ↑</a></footer></article></main>
+</body></html>

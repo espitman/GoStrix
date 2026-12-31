@@ -1,0 +1,4 @@
+package exceptions
+type {{.Type}}Exception struct{Cause error}
+func({{.Type}}Exception)Error()string{return "{{.Type}}"}
+func(e {{.Type}}Exception)Unwrap()error{return e.Cause}

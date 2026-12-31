@@ -1,6 +1,5 @@
-@font-face{font-family:Vazirmatn;src:url(Vazirmatn.woff2) format("woff2");font-weight:100 900;font-display:swap}
 *{box-sizing:border-box}
-body{margin:0;background:#f5f7fb;color:#21334b;font:16px/2.05 Vazirmatn,sans-serif;overflow-wrap:anywhere}
+body{margin:0;background:#f5f7fb;color:#21334b;font:16px/1.7 system-ui,sans-serif;overflow-wrap:anywhere}
 a{color:#00695f;text-underline-offset:5px}
 a:hover{color:#a3481c}
 header{background:#10243e;color:white;border-bottom:4px solid #35bda9}
@@ -21,13 +20,24 @@ ul{padding-inline-start:24px}
 li::marker{color:#008776}
 .scroll,pre{overflow:auto;border-radius:10px;margin:20px 0}
 table{width:100%;border-collapse:collapse;font-size:15px;min-width:480px}
-td,th{padding:10px 14px;text-align:right;border:1px solid #dee6ed}
+td,th{padding:10px 14px;text-align:left;border:1px solid #dee6ed}
 th{background:#193953;color:white}
 tr:nth-child(even){background:#f3f8fa}
-code{direction:ltr;unicode-bidi:isolate;font-family:monospace,Vazirmatn;color:#08635f}
+code{direction:ltr;unicode-bidi:isolate;font-family:ui-monospace,monospace;color:#08635f}
 pre{direction:ltr;text-align:left;background:#10243e;padding:20px;line-height:1.7;font-size:14px}
 pre,pre code{color:#f3f8ff}
 footer{border-top:1px solid #dae4ed;padding-top:18px;margin-top:32px}
 svg{display:block;width:100%;min-width:600px;background:#f5f9fb}
 @media(max-width:850px){main{display:block;padding:14px 3%}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:12px}header div{font-size:14px}body{font-size:15px}}
 @media print{header,nav,footer{display:none}main,article{display:block;padding:0;border:0}body{background:white;font-size:11pt}table,svg{min-width:0}pre{white-space:pre-wrap}pre,pre code,th{color:black;background:white}tr,h2,h3{break-inside:avoid}h2,h3{break-after:avoid}}
+html{scroll-padding-top:20px}
+nav{max-height:92vh;overflow:auto;font-size:14px}
+nav a{padding:5px 9px}
+nav hr{border:0;border-top:1px solid #d2dce7;margin:12px 0}
+aside{padding:14px 20px;border-left:4px solid #269e91;background:#ecf8f6;border-radius:8px}
+td,th{vertical-align:top}
+td:first-child{font-weight:600}
+a:focus-visible,[tabindex]:focus-visible{outline:2px solid #c06f28}
+:target{scroll-margin-top:12px}
+tr:target{background:#d7f0ec}
+@media(max-width:850px){nav{max-height:none}header div{flex-wrap:wrap}nav hr{display:none}}

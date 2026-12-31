@@ -1,0 +1,4 @@
+package listeners
+import("context";"errors";"github.com/espitman/GoStrix/module/database";"github.com/espitman/GoStrix/module/event")
+type {{.Type}}Listener struct{}
+func({{.Type}}Listener)Handle(context.Context,*database.Work,event.Event)error{return errors.New("{{.Type}} listener not configured")}

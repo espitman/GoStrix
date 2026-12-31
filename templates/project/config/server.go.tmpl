@@ -1,0 +1,3 @@
+package config
+import "os"
+func Values()map[string]string{v:=map[string]string{};if a,ok:=os.LookupEnv("ADDR");ok{v["ADDR"]=a};return v}

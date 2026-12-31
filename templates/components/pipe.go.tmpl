@@ -1,0 +1,4 @@
+package pipes
+import("context";"github.com/espitman/GoStrix/common/pipe")
+type {{.Type}}Pipe[I any] struct{Parse pipe.Pipe[I]}
+func(p {{.Type}}Pipe[I])Transform(ctx context.Context,in pipe.Input)(I,error){return p.Parse(ctx,in)}

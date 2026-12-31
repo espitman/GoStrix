@@ -1,0 +1,230 @@
+package generator
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"github.com/espitman/GoStrix/templates"
+	"go/format"
+	"go/token"
+	"golang.org/x/mod/modfile"
+	"os"
+	"path/filepath"
+	"regexp"
+	"slices"
+	"strings"
+	"text/template"
+)
+
+const Library = "github.com/espitman/GoStrix"
+
+type Config struct {
+	SchemaVersion, TemplateVersion    int
+	ModulesDir, CommonDir, FileNaming string
+	TemplatesDir                      *string
+}
+type Data struct{ Module, Name, Path, Type, Package, Version string }
+type Plan map[string][]byte
+type Options struct{ Common, Request, Response, Dry bool }
+
+var valid = regexp.MustCompile("^[a-zA-Z][a-zA-Z0-9]*([-_][a-zA-Z0-9]+)*$")
+
+func ident(n string) bool {
+	return valid.MatchString(n) && token.IsIdentifier(n) && n != "init" && n != "main"
+}
+func names(n string) (string, string) {
+	var parts []string
+	for _, p := range strings.Split(strings.ReplaceAll(n, "-", "_"), "_") {
+		for i := 1; i < len(p); i++ {
+			if p[i] >= 'A' && p[i] <= 'Z' && p[i-1] >= 'a' && p[i-1] <= 'z' {
+				parts = append(parts, p[:i])
+				p = p[i:]
+				i = 0
+			}
+		}
+		parts = append(parts, p)
+	}
+	var typ string
+	for i, p := range parts {
+		parts[i] = strings.ToLower(p)
+		typ += strings.ToUpper(p[:1]) + parts[i][1:]
+	}
+	return strings.Join(parts, "_"), typ
+}
+func (p Plan) add(dst, src string, d Data) error {
+	raw, e := templates.Files.ReadFile(src + ".tmpl")
+	if e != nil {
+		return e
+	}
+	t, e := template.New(src).Parse(string(raw))
+	if e != nil {
+		return e
+	}
+	var buf bytes.Buffer
+	if e = t.Execute(&buf, d); e != nil {
+		return e
+	}
+	b := buf.Bytes()
+	if strings.HasSuffix(dst, ".go") {
+		b, e = format.Source(b)
+		if e != nil {
+			return e
+		}
+	}
+	p[dst] = b
+	return nil
+}
+func ModuleFile() (*modfile.File, error) {
+	b, e := os.ReadFile("go.mod")
+	if e != nil {
+		return nil, e
+	}
+	m, e := modfile.Parse("go.mod", b, nil)
+	if e != nil || m.Module == nil {
+		return nil, errors.New("invalid go.mod")
+	}
+	return m, nil
+}
+func readConfig() (Config, string, error) {
+	for _, path := range []string{"go.mod", "gostrix.json"} {
+		if e := check(path, true); e != nil {
+			return Config{}, "", e
+		}
+	}
+	m, e := ModuleFile()
+	if e != nil {
+		return Config{}, "", e
+	}
+	path := m.Module.Mod.Path
+	var c Config
+	b, e := os.ReadFile("gostrix.json")
+	if path == Library && os.IsNotExist(e) {
+		c.CommonDir = "common"
+		return c, path, nil
+	}
+	if e != nil || path == Library || json.Unmarshal(b, &c) != nil || c.SchemaVersion != 1 || c.TemplateVersion != 1 || c.FileNaming != "snake_case" || !ident(c.ModulesDir) || !ident(c.CommonDir) || strings.EqualFold(c.ModulesDir, c.CommonDir) || c.TemplatesDir != nil {
+		return c, "", errors.New("unsupported or ambiguous project configuration")
+	}
+	return c, path, nil
+}
+
+var folders = map[string]string{"controller": "controllers", "service": "services", "entity": "entities", "repository": "repositories", "guard": "guards", "interceptor": "interceptors", "pipe": "pipes", "exception": "exceptions", "event": "events", "listener": "listeners", "type": "types", "mapper": "mappers", "job": "jobs", "middleware": "middleware", "filter": "filters"}
+
+func Generate(kind, name string, o Options) (Plan, error) {
+	c, root, e := readConfig()
+	if e != nil {
+		return nil, e
+	}
+	p := Plan{}
+	bad := errors.New("invalid generator target or flags")
+	if root == Library && (!o.Common || kind != "type" && kind != "dto") {
+		return nil, bad
+	}
+	if kind == "dto" {
+		if o.Request == o.Response {
+			return nil, bad
+		}
+	} else if o.Request || o.Response {
+		return nil, bad
+	}
+	if kind == "module" {
+		if o.Common || !ident(name) {
+			return nil, bad
+		}
+		if e := check(c.ModulesDir+"/registry_gen.go", true); e != nil {
+			return nil, e
+		}
+		return modulePlan(c.ModulesDir, root, name)
+	}
+	dir := c.CommonDir
+	if o.Common {
+		if !slices.Contains([]string{"type", "dto", "middleware", "guard", "pipe", "filter", "exception", "interceptor"}, kind) {
+			return nil, bad
+		}
+	} else {
+		mod, n, ok := strings.Cut(name, "/")
+		if !ok || !ident(mod) || kind == "middleware" {
+			return nil, bad
+		}
+		name = n
+		dir = c.ModulesDir + "/" + mod
+		if e = check(dir+"/module.go", true); e != nil {
+			return nil, e
+		}
+		if _, e = os.Stat(dir + "/module.go"); e != nil {
+			return nil, errors.New("module does not exist")
+		}
+	}
+	if !valid.MatchString(name) || token.Lookup(name).IsKeyword() {
+		return nil, bad
+	}
+	base, typ := names(name)
+	if !ident(base) {
+		return nil, bad
+	}
+	folder := folders[kind]
+	if kind == "dto" {
+		folder = "dto/response"
+		if o.Request {
+			folder = "dto/request"
+		}
+	}
+	if folder == "" {
+		return nil, bad
+	}
+	e = p.add(dir+"/"+folder+"/"+base+".go", "components/"+kind+".go", Data{Package: filepath.Base(folder), Type: typ})
+	return p, e
+}
+func registry(dir, root string, mods []string) ([]byte, error) {
+	var b strings.Builder
+	b.WriteString("// Code generated by gostrix. DO NOT EDIT.\npackage modules\nimport(\"go.uber.org/fx\"\n")
+	for i, m := range mods {
+		fmt.Fprintf(&b, "m%d %q\n", i, root+"/"+dir+"/"+m)
+	}
+	b.WriteString(")\nfunc All()fx.Option{return fx.Options(")
+	for i := range mods {
+		fmt.Fprintf(&b, "m%d.Module(),", i)
+	}
+	b.WriteString(")}")
+	return format.Source([]byte(b.String()))
+}
+func modulePlan(dir, root, n string) (Plan, error) {
+	entries, e := os.ReadDir(dir)
+	if e != nil {
+		return nil, e
+	}
+	var mods []string
+	for _, entry := range entries {
+		if strings.EqualFold(entry.Name(), n) {
+			return nil, errors.New("module already exists")
+		}
+		if entry.IsDir() && ident(entry.Name()) {
+			if _, e = os.Stat(dir + "/" + entry.Name() + "/module.go"); e == nil {
+				mods = append(mods, entry.Name())
+			}
+		}
+	}
+	file := dir + "/registry_gen.go"
+	old, e := os.ReadFile(file)
+	expected, err := registry(dir, root, mods)
+	if e != nil || err != nil || !bytes.Equal(old, expected) {
+		return nil, errors.New("registry differs from generated content")
+	}
+	mods = append(mods, n)
+	slices.Sort(mods)
+	b, e := registry(dir, root, mods)
+	if e != nil {
+		return nil, e
+	}
+	p := Plan{file: b}
+	base, typ := names(n)
+	d := Data{Name: n, Type: typ, Path: root + "/" + dir + "/" + n}
+	for dst, src := range map[string]string{"module.go": "module/module.go", "services/" + base + ".go": "components/service.go", "controllers/" + base + ".go": "components/controller.go", "services/" + base + "_test.go": "module/service_test.go"} {
+		d.Package = filepath.Dir(dst)
+		if e = p.add(dir+"/"+n+"/"+dst, src, d); e != nil {
+			return nil, e
+		}
+	}
+	return p, nil
+}

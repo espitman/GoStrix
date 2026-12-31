@@ -1,12 +1,42 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoStrix | ماژول‌ها و مرز فایل‌ها</title><link rel="stylesheet" href="assets/docs.css"><style>
-html{scroll-padding-top:20px}nav{max-height:92vh;overflow:auto;font-size:14px}nav a{padding:5px 9px}header a:last-child{letter-spacing:normal;font-weight:500}header a:last-child:before{content:none}
-.intro{border-radius:14px;background:linear-gradient(125deg,#104658,#10243e);color:#e1f3f5;padding:clamp(20px,4vw,36px)}h1{color:white}.intro b{color:#7ee6d3}.intro p{margin-bottom:0}h2 span{color:#08796f;margin-left:6px}aside{padding:14px 20px;border-right:4px solid #269e91;background:#ecf8f6;border-radius:8px}pre,pre code{font:14px/1.8 ui-monospace,monospace,Vazirmatn;color:#fafcff}td,th{vertical-align:top}td:first-child{width:24%;font-weight:600}td{min-width:145px}table{min-width:550px}a:focus-visible,[tabindex]:focus-visible{outline:2px solid #c06f28}section:target h2 span{background:#d7f0ec;border-radius:6px;padding:3px 7px}
-@media(max-width:850px){nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));white-space:normal;max-height:none;gap:4px}nav a{background:#e8eff5}footer{flex-wrap:wrap}h2{font-size:20px}pre{padding:14px}}
-@media print{.intro,.intro h1,.intro b,pre code{background:white;color:black}.scroll{overflow:visible}table{font-size:11px;min-width:0}td,th{min-width:0;padding:4px}}
-</style></head>
-<body id="top"><header><div><a href="architecture.html">GoStrix</a><a href="architecture.html">معماری</a></div></header>
-<main><nav><a href="#builtins">ماژول‌های آمادهٔ کتابخانه</a><a href="#project">ریشهٔ برنامهٔ تولیدشده</a><a href="#ownership">مالکیت Type و DTO</a><a href="#business">نمونهٔ کامل ماژول users</a><a href="#flow">جهت وابستگی و ثبت قابلیت</a><a href="architecture.html">معماری</a><a href="getting-started.html">شروع و تحویل</a><a href="cli.html">قرارداد CLI</a></nav><article><div class="intro"><b>GoStrix · مشخصات پیش از ساخت</b><h1>ماژول‌ها و مرز فایل‌ها</h1><p>هر قابلیت در پوشهٔ خودش قرار می‌گیرد. ثبت ماژول، اجرای عملیات، سیاست درخواست و دسترسی به داده مسئولیت‌های جدا دارند.</p></div><section id="builtins"><h2>ماژول‌های آمادهٔ کتابخانه</h2><div class="scroll"><table><thead><tr><th>مسیر در module/</th><th>مالکیت</th><th>قرارداد اتصال و معیار پذیرش</th></tr></thead><tbody><tr><td>config</td><td>خواندن، تبدیل و اعتبارسنجی تنظیمات</td><td>تنظیمات نوع‌دار و تغییرناپذیر پیش از شروع ساخته شود. کلید ناشناخته و مقدار نامعتبر با پیام بدون راز رد شوند.</td></tr><tr><td>database</td><td>اتصال، واحد کار، رسید و بازگشت</td><td>آداپتور postgres مالک pgx و بستن استخر است. قرارداد عمومی عملیات کاربردی به نوع pgx وابسته نشود. طرح و SQL اختصاصی با برنامه است.</td></tr><tr><td>logger</td><td>ثبت ساخت‌یافته</td><td>آداپتور slog نام عملیات و شناسهٔ تلاش را بگیرد. توکن، رمز، بدنهٔ خصوصی و نشانی حساس حذف شوند.</td></tr><tr><td>event</td><td>انتشار محلی و قرارداد رخداد</td><td>ترتیب محلی قطعی است. outbox برای تحویل ماندگار از رابط صف و واحد کار استفاده می‌کند. انتخاب مستقیم PostgreSQL در ناشر ممنوع است.</td></tr><tr><td>scheduler</td><td>محاسبهٔ موعد و انتخاب کار آماده</td><td>ساعت تزریقی و قرارداد صف را مصرف می‌کند. موعد بعدی و جبران وقفه طبق سیاست ثبت‌شدهٔ میزبان محاسبه شوند.</td></tr><tr><td>queue</td><td>رزرو، تلاش، تمدید، ترتیب و قرنطینه</td><td>worker کار آماده را می‌گیرد. postgres نسخهٔ SQL را فراهم می‌کند. نتیجهٔ تلاش قدیمی باید همراه اثرهایش رد شود.</td></tr><tr><td>health</td><td>زنده بودن، آمادگی و وضعیت جزئی</td><td>وضعیت وابستگی‌ها را از بررسی‌کننده‌های تزریقی می‌خواند. مسیر در ریشه روی شنوندهٔ مجاز ثبت می‌شود.</td></tr><tr><td>metrics</td><td>شمارنده، مدت، خطا و وضعیت صف</td><td>روتر و پردازشگر به رابط مشاهده وابسته‌اند. پیاده‌سازی سنجه حق تغییر پاسخ یا ثبت دوبارهٔ رخداد را ندارد.</td></tr><tr><td>websocket</td><td>دست‌دهی، مالکیت اتصال، خواندن و نوشتن</td><td>روتر تا ارتقا مسئول است. پس از ارتقا، آداپتور سقف پیام، مهلت، ظرفیت و قطع را مدیریت می‌کند.</td></tr></tbody></table></div><p>هر ماژول فقط وابستگی‌های سازنده‌های خودش را می‌گیرد. نیاز به وابستگی اختیاری باید هنگام فعال شدن همان قابلیت بررسی شود. برای هر منبع یک مالک شروع و توقف تعریف کنید. <a href="architecture.html#jobs">قرارداد کار ماندگار</a> و <a href="architecture.html#uow">واحد کار</a> جزئیات شکست را تعیین می‌کنند.</p></section><section id="project"><h2>ریشهٔ برنامهٔ تولیدشده</h2><pre dir="ltr">my-app/
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoStrix | Modules</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body id="top">
+<header><div><a href="getting-started.html">GoStrix</a><span>Go framework · v0.1.0</span></div></header>
+<main><nav aria-label="Documentation">
+<a href="getting-started.html">Getting started</a><a href="architecture.html">Architecture</a><a href="modules.html" aria-current="page">Modules</a><a href="cli.html">CLI reference</a>
+<hr>
+<a href="#builtins">Library modules</a>
+<a href="#project">Generated application</a>
+<a href="#ownership">Type and DTO ownership</a>
+<a href="#business">A complete users module</a>
+<a href="#flow">Dependencies and registration</a>
+</nav><article>
+<h1>Modules</h1>
+<p>A feature owns its rules, data access and policies. The application root selects adapters and connects modules.</p>
+<section id="builtins"><h2>Library modules</h2>
+<div class="scroll"><table><thead>
+<tr><th>Package under module/</th><th>Responsibility</th><th>Integration contract</th></tr>
+</thead><tbody>
+<tr><td>config</td><td>Typed settings and validation</td><td>Validate before startup. Reject unknown keys and invalid values without exposing secrets.</td></tr>
+<tr><td>database</td><td>Transactions and receipts</td><td>The PostgreSQL adapter owns pgx and pool cleanup. The host owns domain SQL and migrations.</td></tr>
+<tr><td>logger</td><td>Structured records</td><td>Record the operation and attempt ID. Exclude tokens, private bodies and sensitive URLs.</td></tr>
+<tr><td>event</td><td>Ordered listeners and durable delivery</td><td>The outbox depends on queue and database interfaces. Storage selection belongs to the host.</td></tr>
+<tr><td>scheduler</td><td>Due times and catch-up</td><td>Use an injected clock. Submit only due work according to the host policy.</td></tr>
+<tr><td>queue</td><td>Reservation, renewal, retry and quarantine</td><td>Reject stale completion and its effects together. PostgreSQL supplies durable storage.</td></tr>
+<tr><td>health</td><td>Liveness, readiness and degraded dependencies</td><td>Register checks on the intended listener. Required failures block readiness.</td></tr>
+<tr><td>metrics</td><td>Counters and elapsed time</td><td>Record outcomes once. An observer failure must preserve the operation result.</td></tr>
+<tr><td>websocket</td><td>Upgrade and connection ownership</td><td>After the handshake, enforce message limits, deadlines, capacity and closure.</td></tr>
+</tbody></table></div>
+<p>Only request dependencies used by the enabled feature. Give every resource one lifecycle owner.</p>
+</section>
+<section id="project"><h2>Generated application</h2>
+<pre tabindex="0">my-app/
 ├── main.go
 ├── app.module.go
 ├── go.mod
@@ -41,23 +71,30 @@ html{scroll-padding-top:20px}nav{max-height:92vh;overflow:auto;font-size:14px}na
 ├── tests/
 │   ├── integration/
 │   └── e2e/
-└── docs/</pre><p>درخت ظرفیت کامل پروژه را نشان می‌دهد. فایل ثبت ماژول‌ها طبق <a href="cli.html#templates">پیش‌فرض پیشنهادی CLI</a> ابتدا فهرست خالی دارد. main.go فقط برنامه را از AppModule می‌سازد، خطای شروع را مدیریت و برنامه را اجرا می‌کند. app.module.go آداپتورها و ماژول‌ها را متصل می‌کند. در شروع، app و server و پیکربندی امکانات فعال تولید می‌شوند. سایر پوشه‌ها با نخستین مصرف ساخته می‌شوند. go.sum پس از حل وابستگی‌ها با ابزار Go تولید می‌شود.</p><p>برای قرارداد عمومی قابل استفاده در برنامه‌های مستقل از <a href="architecture.html#layout">بسته‌های کتابخانه</a> استفاده کنید. در این نمونه شناسهٔ مستأجر، بازهٔ تاریخ و خلاصهٔ مستأجر بین چند ماژول همین برنامه مشترک‌اند. در common برنامه فقط پیاده‌سازی‌های قابل استفاده در چند ماژول قرار می‌گیرند. مثلاً احراز نشست مشترک است و کنترل مالکیت پروفایل به users تعلق دارد. decorators در صورت نیاز شامل تابع‌های معمول Go برای ترکیب گزینه‌هاست. هیچ پردازش پنهان یا وابستگی به بازتاب برای کشف مسیرها لازم نیست.</p></section><section id="ownership"><h2>مالکیت Type و DTO</h2>
-<p>تعریف را ابتدا در ماژولی بگذارید که قواعد آن را تعیین می‌کند. وقتی مصرف‌کنندهٔ دوم پیدا شد، بررسی کنید چه کسی تغییر قرارداد را تأیید می‌کند و آیا هر دو مصرف‌کننده باید هم‌زمان تغییر کنند. شباهت فیلدها یا تعداد مصرف‌کننده‌ها به‌تنهایی دلیل انتقال به بخش مشترک نیست.</p>
-<h3>چه زمانی Type مشترک است؟</h3>
-<ul>
-<li><strong>مشترک برنامه.</strong> اگر سفارش و پرداخت مبلغ را با واحد پول، دقت، قواعد گرد کردن و اعتبارسنجی یکسان نگه می‌دارند و تغییر این قواعد تصمیم مشترک هر دو است، <code dir="ltr">Money</code> را در <code dir="ltr">common/types/money.go</code> تعریف کنید.</li>
-<li><strong>اختصاصی ماژول.</strong> وضعیت حساب و تغییرات مجاز آن را ماژول کاربران تعیین می‌کند. <code dir="ltr">UserStatus</code> در <code dir="ltr">modules/users/types/user_status.go</code> می‌ماند. اگر سفارش فقط باید بداند کاربر مجاز به خرید است، در ماژول سفارش رابط کوچکی با عملیات <code dir="ltr">CanPlaceOrder</code> تعریف کنید. ریشهٔ برنامه پیاده‌سازی را به آن متصل می‌کند. افزودن یک وضعیت حساب نباید سفارش را مجبور به تفسیر آن کند.</li>
-</ul>
-<h3>چه زمانی DTO مشترک است؟</h3>
-<p>درخواست و پاسخ را جداگانه بررسی کنید. اشتراک نوع داخلی به معنی اشتراک قرارداد API نیست. برای درخواست، نام و معنای فیلدها، الزامی بودن، مقدار پیش‌فرض و اعتبارسنجی را مقایسه کنید. برای پاسخ، مخاطب، مجوز نمایش و فیلدهای مجاز را بسنجید. در هر دو جهت، مالکیت و سیاست نسخه‌بندی باید مشترک باشد.</p>
-<ul>
-<li><strong>درخواست مشترک.</strong> اگر گزارش سفارش و پرداخت هر دو بازهٔ زمانی با شروع شامل، پایان غیرشامل، زمان UTC و سقف ۳۱ روز می‌پذیرند و این قواعد با هم تغییر می‌کنند، بخش بازه را در <code dir="ltr">common/dto/request/date_range.go</code> تعریف کنید. اگر گزارش پرداخت روز پایان را هم حساب می‌کند، DTO بازهٔ آن را در <code dir="ltr">modules/payments/dto/request/date_range.go</code> نگه دارید.</li>
-<li><strong>پاسخ مشترک.</strong> اگر کاربران و سفارش‌ها برای مخاطب یکسان فقط شناسه و نام نمایشی مستأجر را طبق یک قرارداد نسخه‌دار برمی‌گردانند، هر دو می‌توانند از <code dir="ltr">common/dto/response/tenant_summary.go</code> استفاده کنند.</li>
-<li><strong>پاسخ اختصاصی.</strong> پروفایل شخصی می‌تواند ایمیل داشته باشد ولی خلاصهٔ خریدار در سفارش فقط نام نمایشی را برمی‌گرداند. <code dir="ltr">modules/users/dto/response/profile.go</code> و <code dir="ltr">modules/orders/dto/response/buyer.go</code> را جدا نگه دارید. هر mapper فقط فیلدهای مجاز همان پاسخ را انتخاب می‌کند.</li>
-</ul>
-<aside><strong>چه زمانی کتابخانه مالک است؟</strong> اگر قرارداد مستقل از قواعد بیزینسی است و برنامه‌های مستقل می‌توانند آن را با نسخهٔ GoStrix ارتقا دهند، از <a href="architecture.html#layout">بخش مشترک کتابخانه</a> استفاده کنید. برای مثال، نوع صفحه‌بندی در <code dir="ltr">common/types/pagination.go</code> و قراردادهای ورودی و خروجی آن در <code dir="ltr">common/dto/request/pagination.go</code> و <code dir="ltr">common/dto/response/pagination.go</code> قرار می‌گیرند. اگر فقط یکی از مسیرها سقف یا قالب متفاوتی دارد، DTO همان مسیر را محلی نگه دارید و با mapper به نوع داخلی تبدیل کنید.</aside>
-<p>پیش از انتقال به بخش مشترک، برای هر دو مصرف‌کننده نمونهٔ معتبر و نامعتبر و برای پاسخ‌ها فهرست فیلدهای مجاز را آزمون کنید. سپس <a href="cli.html#contracts">فرمان متناسب با مالک قرارداد</a> را انتخاب کنید.</p></section>
-<section id="business"><h2>نمونهٔ کامل ماژول users</h2><pre dir="ltr">modules/users/
+└── docs/</pre>
+<p>The tree shows available locations. The initial project creates app and server configuration, a registry and the entry points. Optional folders appear on first use. The Go toolchain generates go.sum. The application selects adapters in app.module.go. main.go constructs the app, handles initialization errors and runs it.</p>
+<p>Reusable authentication can live under common. Profile ownership belongs to users. Decorators are ordinary Go functions for composing options. Register routes explicitly. The CLI manages registry_gen.go as described in <a href="cli.html#templates">registration</a>.</p>
+</section>
+<section id="ownership"><h2>Type and DTO ownership</h2>
+<p>Start with the module that defines the rules. When a second consumer appears, ask who approves changes and whether both consumers must change together. Matching fields or two callers alone do not establish shared ownership.</p>
+<h3 id="internal-types">Internal types</h3>
+<p>A shared Money type belongs in <code>common/types/money.go</code> when orders and payments share the currency model, precision, rounding, validation and change policy. Independent accounting rules justify separate types.</p>
+<p>Users controls account transitions. Keep UserStatus in <code>modules/users/types/user_status.go</code>. If orders only needs a purchase decision, let orders declare a narrow CanPlaceOrder interface and wire it at the root. Adding an account state then requires no interpretation inside orders.</p>
+<h3 id="api-dtos">Request and response DTOs</h3>
+<p>Evaluate each direction independently. Shared internal types may have multiple wire contracts. Compare request names, meanings, required fields, defaults and validation. For responses compare audience, permissions and allowed fields. Check ownership and versioning for both.</p>
+<div class="scroll"><table><thead>
+<tr><th>Example</th><th>Placement</th><th>Reason</th></tr>
+</thead><tbody>
+<tr><td>Date range</td><td>common/dto/request/date_range.go</td><td>Orders and payments both accept UTC intervals with inclusive start, exclusive end and a 31-day limit. If payments includes the final day, use modules/payments/dto/request/date_range.go for that contract.</td></tr>
+<tr><td>Tenant summary</td><td>common/dto/response/tenant_summary.go</td><td>Users and orders return the same tenant ID and display name to the same audience under one versioning policy.</td></tr>
+<tr><td>Profile and buyer</td><td>modules/users/dto/response/profile.go and modules/orders/dto/response/buyer.go</td><td>A private profile may include email. A buyer summary exposes only the display name. Each mapper selects its own allowed fields.</td></tr>
+</tbody></table></div>
+<h3 id="library-contracts">Library contracts</h3>
+<p>Use <a href="architecture.html#layout">the library</a> for business-independent contracts that independent applications can upgrade with GoStrix. Pagination can have a shared internal type and distinct request and response packages. A route with a different limit or shape can keep its own DTO and map to the internal type.</p>
+<p>Before moving a contract, test valid and invalid examples in both consumers and verify field visibility. Then select the <a href="cli.html#contracts">appropriate generator target</a>.</p>
+</section>
+<section id="business"><h2>A complete users module</h2>
+<pre tabindex="0">modules/users/
 ├── module.go
 ├── controllers/
 │   ├── user.go
@@ -111,7 +148,11 @@ html{scroll-padding-top:20px}nav{max-height:92vh;overflow:auto;font-size:14px}na
 │   ├── user_created.go
 │   └── user_updated.go
 ├── jobs/cleanup_users.go
-└── mappers/user.go</pre><aside>هر Type، DTO، Guard، Pipe، Interceptor، Filter، کنترلر و سرویس یک فایل مستقل دارد. تولید دومین Guard نباید محتوای Guard اول یا module.go را تغییر دهد. هر پوشهٔ Go یک بسته با نام مشخص است. اجزای یک پوشه فایل جدا دارند ولی مرز دسترسی مستقلی ندارند.</aside></section><section id="flow"><h2>جهت وابستگی و ثبت قابلیت</h2><pre dir="ltr">module.go → controllers, services, adapters, policies
+└── mappers/user.go</pre>
+<p>Each type, DTO, guard, interceptor, pipe, filter, controller and service owns its file. Generating a second guard must preserve the first file and module.go. Files in one Go package share visibility. Split packages when ownership or dependency boundaries differ.</p>
+</section>
+<section id="flow"><h2>Dependencies and registration</h2>
+<pre tabindex="0">module.go → controllers, services, adapters, policies
 controllers → services, dto/request, dto/response, mappers
 mappers → dto/request, dto/response, types, entities
 services → types, repositories (port), entities, exceptions
@@ -119,4 +160,9 @@ entities → types
 repositories/postgres → repositories, entities
 pipes → dto/request
 filters → exceptions
-listeners, jobs → services</pre><p>رابط کوچک موردنیاز سرویس در repositories تعریف می‌شود. پیاده‌سازی postgres به این رابط متصل می‌شود. در module.go سازندهٔ پیاده‌سازی با fx.As به رابط نگاشت می‌شود. کنترلر، مخزن و سیاست‌های محلی با fx.Private محدود می‌شوند. برای اجزای چندگانه از گروه نوع‌دار و اولویت صریح استفاده کنید. ترتیب دریافت گروه از Fx مبنای اجرای سیاست‌ها نیست.</p><p>برای نمونه، Pipe ورودی را به <code dir="ltr">request.CreateUser</code> تبدیل می‌کند. کنترلر با mapper مقدار <code dir="ltr">types.CreateUserInput</code> را به سرویس می‌دهد و از نتیجه فقط فیلدهای مجاز را در <code dir="ltr">response.User</code> قرار می‌دهد. نوع‌های داخلی به DTO وابسته نیستند. mapper تنها تبدیل داده انجام می‌دهد. موجودیت به DTO، Fx، HTTP و پایگاه وابستگی ندارد. Guard مجوز اولیه را می‌سنجد. شرط وابسته به وضعیت داخل تراکنش در سرویس دوباره بررسی می‌شود. سرویس خطای دامنه تولید می‌کند و Filter آن را به پاسخ مجاز نگاشت می‌کند.</p><p>هر سیاست به‌صورت صریح روی مسیر، گروه یا سطح عمومی ثبت می‌شود. تولید فایل به‌تنهایی مجوز یا مسیر عمومی اضافه نمی‌کند. در صورت نیاز به قابلیت ماژول دیگر، مصرف‌کننده رابط حداقلی را تعریف می‌کند و ریشه آن را متصل می‌کند. اشتراک مخزن خصوصی یا وارد کردن متقابل دو ماژول مجاز نیست.</p></section><footer><a href="#top">بازگشت به آغاز ↑</a><a href="architecture.html">معماری</a></footer></article></main></body></html>
+listeners, jobs → services</pre>
+<p>Define a small repository interface for the service. Bind the PostgreSQL implementation with fx.As. Keep local controllers, repositories and policies private with fx.Private. Collect independent providers using groups and specify policy order explicitly.</p>
+<p>The pipe produces request.CreateUser. A mapper builds types.CreateUserInput for the service. Map the result to response.User with only allowed fields. Entities stay independent of DTOs, Fx, HTTP and persistence details. The service checks mutable authorization inside its transaction and returns domain errors for filters to translate.</p>
+<p>Register policies explicitly at listener, group or route scope. Generation alone grants no access. For cross-module operations the consumer defines a narrow interface. Wire it at the root. Avoid mutual imports and access to another module’s private repository.</p>
+</section><footer><a href="#top">Back to top ↑</a></footer></article></main>
+</body></html>

@@ -1,0 +1,3 @@
+package main
+import("github.com/espitman/GoStrix/module/lifecycle";"net/http";"go.uber.org/fx";"{{.Module}}/config";"{{.Module}}/modules";cfg "github.com/espitman/GoStrix/module/config";"github.com/espitman/GoStrix/module/health";"github.com/espitman/GoStrix/router";"github.com/espitman/GoStrix/router/chi")
+func AppModule()fx.Option{return fx.Options(cfg.Module(config.Values()),fx.Provide(func()*router.Registry{return router.New(chi.New(),router.Policies{})}),modules.All(),fx.Invoke(func(drain *lifecycle.Group,l fx.Lifecycle,s fx.Shutdowner,c cfg.Config,r *router.Registry)error{h,e:=r.Freeze();if e!=nil{return e};m:=http.NewServeMux();state:=&health.State{};state.Register(m);m.Handle("/",h);router.Serve(l,s,c.Address(),m,state,drain);return nil}))}

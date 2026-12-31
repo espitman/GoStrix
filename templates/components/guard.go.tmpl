@@ -1,0 +1,7 @@
+package guards
+import("context";reqctx "github.com/espitman/GoStrix/common/context";"github.com/espitman/GoStrix/common/exception")
+type {{.Type}}Guard struct{}
+func({{.Type}}Guard)Check(context.Context,*reqctx.Scope)error{
+ // Deny access until the host supplies its authorization policy.
+ return exception.HTTP(403)
+}

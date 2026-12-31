@@ -1,0 +1,12 @@
+/dist/
+/bin/
+/gostrix
+/catalog
+.env
+.env.*
+!.env.example
+go.work
+go.work.sum
+*.test
+*.out
+.DS_Store

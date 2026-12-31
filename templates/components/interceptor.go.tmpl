@@ -1,0 +1,4 @@
+package interceptors
+import("context";reqctx "github.com/espitman/GoStrix/common/context";"github.com/espitman/GoStrix/common/interceptor")
+type {{.Type}}Interceptor struct{}
+func({{.Type}}Interceptor)Around(ctx context.Context,_ *reqctx.Scope,next interceptor.Next)(interceptor.Result,error){return next(ctx)}

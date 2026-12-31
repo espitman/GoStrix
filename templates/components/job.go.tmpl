@@ -1,0 +1,4 @@
+package jobs
+import("context";"github.com/espitman/GoStrix/module/database";"github.com/espitman/GoStrix/module/queue")
+type {{.Type}}Job struct{}
+func({{.Type}}Job)Handle(context.Context,queue.Job)(database.Action,error){return nil,queue.Permanent}

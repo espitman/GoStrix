@@ -1,22 +1,83 @@
-<!DOCTYPE html>
-<html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GoStrix | شروع پیاده‌سازی GoStrix</title><link rel="stylesheet" href="assets/docs.css"><style>
-html{scroll-padding-top:20px}nav{max-height:92vh;overflow:auto;font-size:14px}nav a{padding:5px 9px}header a:last-child{letter-spacing:normal;font-weight:500}header a:last-child:before{content:none}
-.intro{border-radius:14px;background:linear-gradient(125deg,#104658,#10243e);color:#e1f3f5;padding:clamp(20px,4vw,36px)}h1{color:white}.intro b{color:#7ee6d3}.intro p{margin-bottom:0}h2 span{color:#08796f;margin-left:6px}aside{padding:14px 20px;border-right:4px solid #269e91;background:#ecf8f6;border-radius:8px}pre,pre code{font:14px/1.8 ui-monospace,monospace,Vazirmatn;color:#fafcff}td,th{vertical-align:top}td:first-child{width:24%;font-weight:600}td{min-width:145px}table{min-width:550px}a:focus-visible,[tabindex]:focus-visible{outline:2px solid #c06f28}section:target h2 span{background:#d7f0ec;border-radius:6px;padding:3px 7px}
-@media(max-width:850px){nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));white-space:normal;max-height:none;gap:4px}nav a{background:#e8eff5}footer{flex-wrap:wrap}h2{font-size:20px}pre{padding:14px}}
-@media print{.intro,.intro h1,.intro b,pre code{background:white;color:black}.scroll{overflow:visible}table{font-size:11px;min-width:0}td,th{min-width:0;padding:4px}}
-</style></head>
-<body id="top"><header><div><a href="architecture.html">GoStrix</a><a href="architecture.html">معماری</a></div></header>
-<main><nav><a href="#decisions">تصمیم‌های معماری</a><a href="#contracts">انتخاب محل Type و DTO</a><a href="#plan">ترتیب ساخت و شاهد عبور</a><a href="#demo">مسیر نمونه پس از ساخت</a><a href="#delivery">مرز تحویل</a><a href="architecture.html">معماری</a><a href="modules.html">ساختار ماژول‌ها</a><a href="cli.html">قرارداد CLI</a></nav><article><div class="intro"><b>GoStrix · مشخصات پیش از ساخت</b><h1>شروع پیاده‌سازی GoStrix</h1><p>این سند نقطهٔ شروع تحویل به توسعه‌دهندهٔ بعدی است. ساخت را از مخزن مستندات آغاز کنید. نیازی به بازیابی کد نمونهٔ قبلی نیست.</p></div><section id="decisions"><h2>تصمیم‌های معماری</h2><p>مدل A انتخاب شده است. یک کتابخانه با مسیر github.com/espitman/GoStrix، یک ابزار خط فرمان و قالب‌های همراه آن ساخته می‌شوند. برنامهٔ ساخته‌شده مالک سورس خود است و کتابخانه را از Go Modules می‌گیرد. سورس کتابخانه در پروژه کپی نمی‌شود. Uber Fx برای تزریق وابستگی و عمر برنامه و Chi برای مسیریابی HTTP به کار می‌روند. منطق هر قابلیت در بستهٔ خودش می‌ماند و پیاده‌سازی سیاست‌ها وارد module.go نمی‌شود.</p><aside>پیش‌فرض‌های پیشنهادی برای تصمیم‌های باز شامل module مفرد در کتابخانه، modules جمع در پروژه، ایجاد پوشه‌های اختیاری هنگام نیاز و نام فایل snake_case بدون پسوند نوع است. جزئیات پیشنهادی CLI مانند registry_gen.go و ساختار gostrix.json پیش از تثبیت API قابل بازبینی‌اند.</aside><p>اولویت مراجع بر حسب موضوع است. <a href="architecture.html#layout">معماری</a> مرجع درخت کتابخانه و قراردادهای اجرا، <a href="modules.html#business">ماژول‌ها</a> مرجع ساختار پروژه و <a href="cli.html">CLI</a> مرجع رفتار تولید فایل است. مثال کوتاه نمی‌تواند قاعدهٔ صریح را تغییر دهد.</p></section><section id="contracts"><h2>انتخاب محل Type و DTO</h2>
-<p>نوع داخلی را در <code dir="ltr">types/</code> و قرارداد ورودی و خروجی را به‌ترتیب در <code dir="ltr">dto/request/</code> و <code dir="ltr">dto/response/</code> قرار دهید. هر تعریف فایل خودش را دارد.</p>
-<ul><li>برای قرارداد عمومی بین برنامه‌ها از <a href="architecture.html#layout">common کتابخانه</a> استفاده کنید.</li><li>برای قراردادی که چند ماژول یک برنامه قواعد و نسخهٔ آن را با هم تغییر می‌دهند، از <a href="modules.html#project">common برنامه</a> استفاده کنید.</li><li>برای قرارداد اختصاصی یک قابلیت، فایل‌ها را داخل <a href="modules.html#business">همان ماژول</a> بسازید.</li></ul>
-<p>اگر سفارش فقط به نتیجهٔ بررسی اجازهٔ خرید نیاز دارد، UserStatus در ماژول کاربران می‌ماند. برای تصمیم دربارهٔ اشتراک، <a href="modules.html#ownership">مثال‌های Type و DTO</a> را ببینید.</p><p>در دو سطح مشترک، --common به ریشهٔ جاری اشاره می‌کند. نمونهٔ زیر پس از ساخت CLI از ریشهٔ برنامه اجرا می‌شود. <a href="cli.html#contracts">فرمان‌ها و مسیرهای هر سه سطح</a> را ببینید.</p>
-<pre dir="ltr">gostrix generate type tenant-id --common
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GoStrix | Getting started</title>
+<link rel="stylesheet" href="assets/docs.css">
+</head>
+<body id="top">
+<header><div><a href="getting-started.html">GoStrix</a><span>Go framework · v0.1.0</span></div></header>
+<main><nav aria-label="Documentation">
+<a href="getting-started.html" aria-current="page">Getting started</a><a href="architecture.html">Architecture</a><a href="modules.html">Modules</a><a href="cli.html">CLI reference</a>
+<hr>
+<a href="#decisions">Design decisions</a>
+<a href="#contracts">Type and DTO placement</a>
+<a href="#plan">Implementation and acceptance</a>
+<a href="#demo">Run the catalog</a>
+<a href="#local-cli">Generate a standalone project</a>
+<a href="#delivery">Delivery boundaries</a>
+</nav><article>
+<h1>Getting started</h1>
+<p>Run the catalog, build the CLI and generate an independent application from a local version of GoStrix.</p>
+<section id="decisions"><h2>Design decisions</h2>
+<p>The repository contains one Go module, <code>github.com/espitman/GoStrix</code>, the CLI and embedded templates. A generated application owns its source, go.mod and history. Go resolves the library as a versioned dependency. Uber Fx owns dependency injection and lifecycle. Chi handles HTTP matching. Keep feature logic in its owning package and use module.go for wiring.</p>
+<p>Use <a href="architecture.html#layout">Architecture</a> for library dependencies and runtime behavior, <a href="modules.html#project">Modules</a> for application layout and <a href="cli.html#paths">CLI reference</a> for file creation. Explicit contracts take precedence over abbreviated examples.</p>
+</section>
+<section id="contracts"><h2>Type and DTO placement</h2>
+<p>Place internal types in <code>types/</code>, request DTOs in <code>dto/request/</code> and response DTOs in <code>dto/response/</code>. Each definition owns its file. Use snake_case filenames without a repeated kind suffix.</p>
+<p>The library owns reusable infrastructure contracts. Application common packages own contracts jointly managed by multiple features. A module owns its domain rules even when other features need the result. For example, orders can ask whether a user may purchase while users owns UserStatus. See <a href="modules.html#ownership">ownership examples</a>.</p>
+<p>Run these commands from the generated application root. The common flag targets the current root.</p>
+<pre tabindex="0">gostrix generate type tenant-id --common
 gostrix generate module users
 gostrix generate type users/create-user-input
 gostrix generate dto users/create-user --request
-gostrix generate dto users/user --response</pre></section>
-<section id="plan"><h2>ترتیب ساخت و شاهد عبور</h2><div class="scroll"><table><thead><tr><th>مرحله</th><th>خروجی</th><th>شاهد لازم</th></tr></thead><tbody><tr><td>۱ · K01 تا K08</td><td>go.mod، ریشه، config، قرارداد ماژول، Fx، ابزار آزمون، پایش و توقف</td><td>نمودار وابستگی بدون چرخه، دو برنامهٔ مستقل، خطای شروع و تخلیهٔ کنترل‌شده</td></tr><tr><td>۲ · K09 تا K14</td><td>common شامل types و DTOهای درخواست و پاسخ، router، Chi و مسیر نوع‌دار</td><td>رد پیش از خواندن بدنه، ترتیب سیاست‌ها، اجرای یک‌باره و پاسخ خطای امن</td></tr><tr><td>۳ · K15 و K16</td><td>قرارداد داده، pgx، واحد کار و رسید</td><td>خطای تودرتو، لغو، تعارض و قطع پس از ثبت. صحت واقعی تراکنش شاهد مستقل می‌خواهد.</td></tr><tr><td>۴ · K17 تا K19</td><td>زمان‌بند، صف، اجاره، رویداد و Outbox</td><td>رد تلاش کهنه، جداسازی گیرندگان، پیام تکراری و ترتیب وابسته</td></tr><tr><td>۵ · K20 و K21</td><td>پراکسی، WebSocket و نمونهٔ catalog</td><td>عبور بدون تغییر، ارتقای امن، افزودن و حذف قابلیت بدون تغییر هسته</td></tr><tr><td>۶ · CLI و قالب</td><td>تولید پروژه و اجزا، Type و DTO در سه سطح، فرمان‌های توسعه و ارتقا</td><td>تمام سناریوهای پذیرش CLI با خروجی قابل ساخت</td></tr><tr><td>۷ · انتشار</td><td>مستندات API واقعی، نمونه، سازگاری و برچسب</td><td>آزمون مستقل پیش از انتشار با بستهٔ محلی نسخه‌دار و پس از انتشار با دریافت برچسب واقعی بدون replace</td></tr></tbody></table></div><p>جدول <a href="architecture.html#release">K01 تا K21</a> وابستگی دقیق هر کار را تعیین می‌کند. K20 پس از K14 می‌تواند مستقل آغاز شود. هر ردیف تا ثبت نسخه، محیط، انتظار، مشاهده و تصمیم باز است. پیش از ساخت، نسخهٔ ابزار و وابستگی‌های سازگار را انتخاب و در go.mod و go.sum تثبیت کنید. نسخهٔ پیشنهادی اولیه برای بررسی سازگاری Go 1.24.1، Fx 1.24.0 و Chi 5.2.5 است.</p></section><section id="demo"><h2>مسیر نمونه پس از ساخت</h2><pre dir="ltr">go vet ./...
+gostrix generate dto users/user --response</pre>
+</section>
+<section id="plan"><h2>Implementation and acceptance</h2>
+<div class="scroll"><table><thead>
+<tr><th>Stage</th><th>Scope</th><th>Required evidence</th></tr>
+</thead><tbody>
+<tr><td>1 · K01–K08</td><td>Module graph, config, Fx, tests, observability and shutdown</td><td>Independent instances, cycle rejection, startup rollback and bounded drain</td></tr>
+<tr><td>2 · K09–K14</td><td>Common contracts, router, Chi and typed routes</td><td>Reject before reading the body, ordered policies, one continuation and safe errors</td></tr>
+<tr><td>3 · K15–K16</td><td>Transactions, pgx and receipts</td><td>Nested failure, cancellation, conflict and connection loss after commit</td></tr>
+<tr><td>4 · K17–K19</td><td>Scheduler, queue, leases and outbox</td><td>Reject stale attempts, isolate receivers, deduplicate effects and preserve sequence</td></tr>
+<tr><td>5 · K20–K21</td><td>Proxy, WebSocket and catalog</td><td>Byte preservation, protected upgrade and feature removal without core changes</td></tr>
+<tr><td>6 · CLI</td><td>Project and component generation, development and upgrade</td><td>Build and test a separate consumer using the <a href="cli.html#accept">CLI acceptance checklist</a></td></tr>
+<tr><td>7 · Release</td><td>API, compatibility, examples and tag</td><td>Resolve a published tag without local overrides and repeat consumer checks</td></tr>
+</tbody></table></div>
+<p>Use the <a href="architecture.html#release">dependency table</a> for exact ordering. K20 may start after K14. Record version, environment, expected and observed results and a decision for each gate. The local build uses Go 1.26.12, Fx 1.24.0, Chi 5.5.0 and pgx 5.14.1. See go.mod and go.sum for the dependency set.</p>
+</section>
+<section id="demo"><h2>Run the catalog</h2>
+<p>From the repository root, run the first four commands. Run curl in a second terminal while the sample is listening.</p>
+<pre tabindex="0">go vet ./...
 go test -race ./...
 go build -o ./gostrix ./cli/cmd/gostrix
 go run ./examples/catalog
-curl &#x27;http://127.0.0.1:8080/v1/documents?limit=1&#x27;</pre><p>در نمونهٔ محلی، درخواست را از پایانهٔ دوم بفرستید. مسیر عمومی نمایشی فقط اسناد نمونه را برمی‌گرداند. پاسخ مورد انتظار <code>["Design"]</code> است. قرارداد محافظت‌شدهٔ <a href="architecture.html#route-example">فهرست اسناد</a> را در پیکربندی مستقل با هویت معتبر، مجوز ناکافی و نبود هویت نیز بیازمایید. پس از توقف، شروع مجدد روی همان پورت باید ممکن باشد.</p></section><section id="delivery"><h2>مرز تحویل</h2><p>برای توسعهٔ هم‌زمان از go.work محلی بیرون مخزن استفاده کنید. مسیر محلی، دادهٔ خصوصی و وابستگی به برنامهٔ خاص وارد نسخهٔ عمومی نشود. برای آزمون پایگاه فقط از داده و محیط محلی موجود و مجاز استفاده کنید. بدون مجوز صریح، پایگاه تازه، کپی یا بازنشانی نسازید. در نبود محیط، آزمون واقعی را اجرا‌نشده ثبت کنید. آزمون حافظه‌ای اثبات قفل PostgreSQL نیست.</p><p>مستندات را با نام نهایی بسته‌ها، نمونهٔ آزموده‌شده و جدول سازگاری به‌روز کنید. پیش از انتشار، صحت پیوندها، نمایش آفلاین فارسی و نبود اطلاعات حساس را بررسی کنید. انتشار عمومی و برچسب‌گذاری از تغییر محلی مستقل‌اند.</p></section><footer><a href="#top">بازگشت به آغاز ↑</a><a href="architecture.html">معماری</a></footer></article></main></body></html>
+curl &#x27;http://127.0.0.1:8080/v1/documents?limit=1&#x27;</pre>
+<p>Expect <code>["Design"]</code>. The public example serves sample documents only. The protected configuration is tested with a missing identity, insufficient permission and an authorized user. Stop with Ctrl+C and start again on the same port. Set ADDR to change the default listener. Inspect /livez and /readyz for process and traffic readiness.</p>
+</section>
+<section id="local-cli"><h2>Generate a standalone project</h2>
+<p>Run the following commands in Bash or Zsh. The helper packages the local library in a temporary file proxy. The generated project has a separate go.mod and uses no replace directive. Keep the proxy directory for future resolution of the development version. The checksum exception is limited to this unpublished module in the subshell.</p>
+<pre tabindex="0">(
+  set -e
+  read -r proxy version &lt;&lt;&lt; "$(go run ./internal/localproxy)"
+  go build -o "$proxy/gostrix" ./cli/cmd/gostrix
+  export PATH="$proxy:$PATH" GOWORK=off
+  export GOPROXY="file://$proxy,$(go env GOPROXY)"
+  export GONOSUMDB=github.com/espitman/GoStrix
+  cd "$proxy"
+  gostrix new demo --module example.org/demo --version "$version"
+  cd demo
+  pwd
+  gostrix generate module users
+  gostrix test
+  gostrix build
+)</pre>
+<aside>See the <a href="acceptance.md">K01–K21 acceptance record</a> for results and commands. The local suite exercised real PostgreSQL transactions, locks, lease expiry and redelivery using session-local temporary tables. Commit acknowledgement loss was simulated after a real commit. Database checks require explicit local settings. Use the local proxy until the release tag is available.</aside>
+</section>
+<section id="delivery"><h2>Delivery boundaries</h2>
+<p>Use an external go.work for joint development. Keep local paths, credentials, private data and application-specific dependencies out of public releases. Use only an existing authorized project database for integration checks. Creating, copying or resetting databases requires explicit authorization. Record missing environments as untested. Memory tests cannot prove PostgreSQL locking behavior.</p>
+<p>Before release, verify package APIs, the tested example, compatibility table, offline English documentation, links and absence of secrets. Treat tagging and publishing as separate actions.</p>
+</section><footer><a href="#top">Back to top ↑</a></footer></article></main>
+</body></html>
